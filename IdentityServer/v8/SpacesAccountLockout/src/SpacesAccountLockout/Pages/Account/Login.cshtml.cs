@@ -81,7 +81,7 @@ public class LoginModel(
         return result switch
         {
             PasswordAuthenticationResult.Success success => await CompleteSignIn(success.UserSubjectId),
-            PasswordAuthenticationResult.Expired expired => await CompleteSignIn(expired.UserSubjectId),
+            PasswordAuthenticationResult.Expired => Fail("Your password has expired."),
             PasswordAuthenticationResult.Failure => Fail("Invalid username or password."),
             _ => Fail("Unexpected authentication result.")
         };
