@@ -7,6 +7,11 @@
   <ItemGroup>
     <PackageReference Include="Duende.IdentityServer" />
     <PackageReference Include="Duende.Storage.Sqlite" />
+    <!-- Alternative storage providers (see the storage section in Program.cs):
+    <PackageReference Include="Duende.Storage.MsSql" />
+    <PackageReference Include="Duende.Storage.PostgreSql" />
+    <PackageReference Include="Duende.Storage.Oracle" />
+    -->
     <PackageReference Include="Duende.Storage" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>

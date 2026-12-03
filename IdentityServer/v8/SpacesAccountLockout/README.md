@@ -143,6 +143,29 @@ builder.Services.AddAuthorizationBuilder()
 
 `/Admin/Users` is decorated with `[Authorize(Policy = Policies.Admin)]`. Because `IUserProfileAdmin` and `AccountLockoutService` are resolved from the current (space-scoped) request pipeline — the same pipeline Spaces already sets up via `app.UseSpaceResolution()` running before IdentityServer/auth — every query and lock/unlock mutation on that page is automatically confined to the admin's own space.
 
+### Storage Providers
+
+The sample stores everything in an in-memory SQLite database (`AddSqliteInMemory()`), so all spaces, users and lockout state are reset on restart. `Program.cs` contains commented-out alternatives:
+
+| Provider | Package | Registration |
+|---|---|---|
+| SQLite (file) | `Duende.Storage.Sqlite` (already referenced) | `x.AddSqlite(o => o.ConnectionString = ...)` |
+| SQL Server | `Duende.Storage.MsSql` | `x.AddMsSql(_ => () => new SqlConnection(...), o => o.SchemaName = "dbo")` |
+| PostgreSQL | `Duende.Storage.PostgreSql` | `x.AddPostgreSql(_ => NpgsqlDataSource.Create(...), o => o.SchemaName = "public")` |
+| Oracle | `Duende.Storage.Oracle` | `x.AddOracle(_ => () => new OracleConnection(...), o => o.SchemaName = "IDENTITYSERVER")` |
+
+These are all the databases Duende Storage supports. Spaces relies on Duende Storage's storage pools, so the Entity Framework Core and in-memory IdentityServer stores aren't options here. Duende recommends SQLite for local development and automated tests only; see [Duende Storage databases](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/databases/) for connection strings and production schema migration.
+
+To switch:
+
+1. Uncomment the provider's `PackageVersion` in `Directory.Packages.props` and its `PackageReference` in `src/SpacesAccountLockout/SpacesAccountLockout.csproj`.
+2. In `Program.cs`, replace `.AddStorage(x => x.AddSqliteInMemory())` with the matching commented-out block and add the listed `using` directives.
+3. Provide the `ConnectionStrings:Storage` connection string, either:
+   - **with Aspire** (SQL Server, PostgreSQL, Oracle): in `aspire/AppHost/Program.cs`, uncomment the matching database resource and the `.WithReference(storage)` / `.WaitFor(storage)` lines, and uncomment its `Aspire.Hosting.*` package in `Directory.Packages.props` and `aspire/AppHost/AppHost.csproj`. Aspire then starts the database in a container (Docker or Podman required) and passes the connection string to the app. The resource is named `Storage` for that reason.
+   - **without Aspire**: add a `ConnectionStrings:Storage` entry to `appsettings.json` (or user secrets / environment variables). A SQLite file database works without a connection string; it defaults to `SpacesAccountLockout.db`.
+
+The database schema is created at startup by `IStorageInstanceSchema.MigrateAsync`. `SeedData` skips seeding when any space already exists, so restarting against a persistent database keeps existing data, including lockout state. If a seed run is interrupted partway, start again from an empty database.
+
 ## Further Reading
 
 - [Spaces Documentation](../Spaces/Documentation.md) — full feature documentation for space resolution, configuration, and management APIs

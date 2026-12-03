@@ -7,6 +7,11 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" />
+    <!-- Database resource for alternative storage providers (see Program.cs):
+    <PackageReference Include="Aspire.Hosting.SqlServer" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.Oracle" />
+    -->
   </ItemGroup>
 
   <ItemGroup>

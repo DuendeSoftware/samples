@@ -23,6 +23,15 @@ public class SeedData(IServiceProvider services)
 
     public async Task Seed(CancellationToken ct)
     {
+        // With a persistent storage provider (see Program.cs), the data from a previous
+        // run is still there. The seeded spaces are created first, so if any space
+        // exists, the database has already been seeded and there's nothing to do.
+        var existingSpaces = await spaceAdmin.QueryAsync(QueryRequest.Create<SpaceFilter, SpaceSortField>(), ct);
+        if (existingSpaces.Results.Count > 0)
+        {
+            return;
+        }
+
         var space1 = await CreateSpace("space1", matchOrigin: "https://space1.dev.localhost:5001", ct: ct);
         var space2 = await CreateSpace("space2", matchOrigin: "https://space2.dev.localhost:5001", ct: ct);
         var space3 = await CreateSpace("space3", matchPath: "/space3", ct: ct);

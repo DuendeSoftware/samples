@@ -47,7 +47,39 @@ builder.Services
         options.Events.RaiseFailureEvents = true;
         options.Events.RaiseSuccessEvents = true;
     })
+    // Storage provider. The sample uses an in-memory SQLite database, so all data
+    // (spaces, users, lockout state) is reset on every restart.
+    //
+    // To use a persistent database instead, replace the line below with one of the
+    // alternatives and add the matching package to Directory.Packages.props and
+    // SpacesAccountLockout.csproj. SeedData skips seeding when the database already
+    // contains spaces, so existing data is kept across restarts.
     .AddStorage(x => x.AddSqliteInMemory())
+
+    // SQLite file database (package: Duende.Storage.Sqlite, already referenced):
+    // .AddStorage(x => x.AddSqlite(options =>
+    //     options.ConnectionString = builder.Configuration.GetConnectionString("Storage")
+    //         ?? "Data Source=SpacesAccountLockout.db"))
+
+    // SQL Server (package: Duende.Storage.MsSql; add `using Duende.Storage.MsSql;`
+    // and `using Microsoft.Data.SqlClient;`):
+    // .AddStorage(x => x.AddMsSql(
+    //     _ => () => new SqlConnection(builder.Configuration.GetConnectionString("Storage")!),
+    //     options => options.SchemaName = "dbo"))
+
+    // PostgreSQL (package: Duende.Storage.PostgreSql; add `using Duende.Storage.PostgreSql;`
+    // and `using Npgsql;`):
+    // .AddStorage(x => x.AddPostgreSql(
+    //     _ => NpgsqlDataSource.Create(builder.Configuration.GetConnectionString("Storage")!),
+    //     options => options.SchemaName = "public"))
+
+    // Oracle (package: Duende.Storage.Oracle; add `using Duende.Storage.Oracle;`
+    // and `using Oracle.ManagedDataAccess.Client;`). SchemaName is optional and defaults
+    // to the connecting user's schema:
+    // .AddStorage(x => x.AddOracle(
+    //     _ => () => new OracleConnection(builder.Configuration.GetConnectionString("Storage")!),
+    //     options => options.SchemaName = "IDENTITYSERVER"))
+
     .AddSpaces(spaces => spaces.FallbackToDefault = true)
     .AddConfigurationStorage()
     .AddOperationalStorage()
