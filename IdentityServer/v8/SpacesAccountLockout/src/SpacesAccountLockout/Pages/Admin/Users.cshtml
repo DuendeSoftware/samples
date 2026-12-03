@@ -1,0 +1,106 @@
+@page
+@model SpacesAccountLockout.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="card admin-users-card">
+    <h2>Users — @Model.SpaceName</h2>
+    <p class="demo-warning">
+        Showing users in the <strong>@Model.SpaceName</strong> space only. Lockout state is stored in
+        per-space profile attributes, so locking a user here has no effect on same-named users in other spaces.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="admin-alert admin-alert-success" role="alert">@Model.SuccessMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="admin-alert admin-alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="table-responsive">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Lock state</th>
+                    <th>Lock expiry (UTC)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>
+                            <code>@user.SubjectId</code>
+                            @if (user.IsCurrentAdmin)
+                            {
+                                <div><span class="badge">Current admin</span></div>
+                            }
+                        </td>
+                        <td>@user.Username</td>
+                        <td>@user.Email</td>
+                        <td><span class="badge @user.LockStateCssClass">@user.LockState</span></td>
+                        <td>@(user.LockedUntilUtc?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "—")</td>
+                        <td class="user-actions">
+                            @if (user.IsCurrentAdmin)
+                            {
+                                <span class="note">No actions available for the current administrator.</span>
+                            }
+                            else
+                            {
+                                <div class="user-actions-buttons">
+                                    <form method="post" asp-page-handler="Lock15Minutes">
+                                        <input type="hidden" name="subjectId" value="@user.SubjectId" />
+                                        <button type="submit" class="btn btn-small btn-warning">15 min</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Lock1Hour">
+                                        <input type="hidden" name="subjectId" value="@user.SubjectId" />
+                                        <button type="submit" class="btn btn-small btn-warning">1 hour</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="LockIndefinitely">
+                                        <input type="hidden" name="subjectId" value="@user.SubjectId" />
+                                        <button type="submit" class="btn btn-small btn-danger">Indefinite</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Unlock">
+                                        <input type="hidden" name="subjectId" value="@user.SubjectId" />
+                                        <button type="submit" class="btn btn-small btn-success">Unlock</button>
+                                    </form>
+                                </div>
+
+                                <form method="post" asp-page-handler="LockCustom" class="custom-lock-form">
+                                    <input type="hidden" name="subjectId" value="@user.SubjectId" />
+                                    <input type="hidden" name="customLockedUntilUtc" />
+                                    <label class="sr-only" for="custom-lock-@user.SubjectId">Custom lock expiry</label>
+                                    <input id="custom-lock-@user.SubjectId" type="datetime-local" class="custom-lock-local" step="60" required />
+                                    <button type="submit" class="btn btn-small">Lock until</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.custom-lock-form').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                const localInput = form.querySelector('.custom-lock-local');
+                const utcInput = form.querySelector('input[name="customLockedUntilUtc"]');
+
+                // datetime-local has no offset. Convert the browser's local value to an
+                // unambiguous UTC instant before sending it to the server.
+                utcInput.value = new Date(localInput.value).toISOString();
+            });
+        });
+    </script>
+}

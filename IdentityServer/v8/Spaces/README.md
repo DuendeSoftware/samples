@@ -152,7 +152,7 @@ The E2E tests use [Playwright for .NET](https://playwright.dev/dotnet/) and [Asp
 pwsh tests/Spaces.PlaywrightTests/bin/Debug/net10.0/.playwright/package/bin/playwright.ps1 install
 
 # Run tests
-dotnet test tests/Spaces.PlaywrightTests
+dotnet test --project tests/Spaces.PlaywrightTests
 ```
 ## Further Reading
 

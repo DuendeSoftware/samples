@@ -1,0 +1,32 @@
+<Project>
+  <PropertyGroup>
+    <!-- Enable central package management, https://learn.microsoft.com/en-us/nuget/consume-packages/Central-Package-Management -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Duende.IdentityServer" Version="8.1.0-preview.8" />
+    <PackageVersion Include="Duende.Storage" Version="2.0.0-preview.8" />
+    <PackageVersion Include="Duende.Storage.Sqlite" Version="2.0.0-preview.8" />
+    <!-- Alternative storage providers (see the storage section in src/SpacesAccountLockout/Program.cs):
+    <PackageVersion Include="Duende.Storage.MsSql" Version="2.0.0-preview.8" />
+    <PackageVersion Include="Duende.Storage.PostgreSql" Version="2.0.0-preview.8" />
+    <PackageVersion Include="Duende.Storage.Oracle" Version="2.0.0-preview.8" />
+    -->
+  </ItemGroup>
+  <ItemGroup>
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.5.3" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="13.5.3" />
+    <!-- Aspire database resources for alternative storage providers (see aspire/AppHost/Program.cs):
+    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="13.5.3" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="13.5.3" />
+    <PackageVersion Include="Aspire.Hosting.Oracle" Version="13.5.3" />
+    -->
+    <PackageVersion Include="IdentityModel" Version="7.0.0" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.62.0" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.22.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <GlobalPackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

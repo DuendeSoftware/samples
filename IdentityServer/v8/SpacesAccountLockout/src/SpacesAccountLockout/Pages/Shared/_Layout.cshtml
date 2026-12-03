@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Spaces + Account Lockout Demo</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav">
+            <span class="site-title">Spaces + Account Lockout Demo</span>
+            @if (User.HasClaim(c => c.Type == SpacesAccountLockout.Policies.IsAdminClaimType
+                                     && string.Equals(c.Value, "true", StringComparison.OrdinalIgnoreCase)))
+            {
+                <a class="site-nav-link" asp-page="/Admin/Users">Admin: Users</a>
+            }
+        </nav>
+    </header>
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <p>Duende Spaces — local demo only. Do not use in production.</p>
+    </footer>
+
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

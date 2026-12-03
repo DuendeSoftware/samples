@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);NU1605</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Duende.IdentityServer" />
+    <PackageReference Include="Duende.Storage.Sqlite" />
+    <!-- Alternative storage providers (see the storage section in Program.cs):
+    <PackageReference Include="Duende.Storage.MsSql" />
+    <PackageReference Include="Duende.Storage.PostgreSql" />
+    <PackageReference Include="Duende.Storage.Oracle" />
+    -->
+    <PackageReference Include="Duende.Storage" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Update="SQLitePCLRaw.bundle_e_sqlite3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>
