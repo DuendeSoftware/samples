@@ -12,12 +12,14 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SpacesAccountLockout.Seed;
+using SpacesAccountLockout.Services;
 
 namespace SpacesAccountLockout.Pages.Account;
 
 public sealed class ExternalLoginCallbackModel(
     IExternalAuthenticator externalAuthenticator,
-    IUserProfileSelfService profileSelfService) : PageModel
+    IUserProfileSelfService profileSelfService,
+    AccountLockoutService accountLockoutService) : PageModel
 {
     public string? ErrorMessage { get; private set; }
 
@@ -82,6 +84,22 @@ public sealed class ExternalLoginCallbackModel(
             if (saved is null)
             {
                 ErrorMessage = "Could not create user profile.";
+                return Page();
+            }
+        }
+        else
+        {
+            // Apply the same lockout policy as local password sign-in. The external
+            // provider has already authenticated the user, so reporting the lockout
+            // reason here doesn't leak anything an attacker could use for enumeration.
+            // A freshly created profile (branch above) can't be locked yet.
+            var lockoutState = accountLockoutService.GetState(existingProfile);
+            if (lockoutState.IsLocked)
+            {
+                // Drop the temporary external cookie so the locked-out external
+                // identity doesn't linger in the browser.
+                await HttpContext.SignOutAsync(IdentityServerConstants.ExternalCookieAuthenticationScheme);
+                ErrorMessage = accountLockoutService.Describe(lockoutState);
                 return Page();
             }
         }
