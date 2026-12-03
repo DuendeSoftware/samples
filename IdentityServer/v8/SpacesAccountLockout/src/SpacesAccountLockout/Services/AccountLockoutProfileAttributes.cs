@@ -26,7 +26,8 @@ public static class AccountLockoutProfileAttributes
         AttributeType = new ScalarAttributeType(ScalarDataType.DateTime),
         Description = AttributeDescription.Create("UTC expiry for a temporary full-account lockout."),
         DisplayName = AttributeDisplayName.Create("Account locked until"),
-        IsQueryable = true
+        IsQueryable = true,
+        Tags = [ProfileAttributeTags.NotAClaim]
     };
 
     public static readonly AttributeDefinition AccountLockedIndefinitely = new()
@@ -35,7 +36,8 @@ public static class AccountLockoutProfileAttributes
         AttributeType = new ScalarAttributeType(ScalarDataType.Boolean),
         Description = AttributeDescription.Create("Whether the account is fully locked without an expiry."),
         DisplayName = AttributeDisplayName.Create("Account locked indefinitely"),
-        IsQueryable = true
+        IsQueryable = true,
+        Tags = [ProfileAttributeTags.NotAClaim]
     };
 
     /// <summary>

@@ -699,6 +699,18 @@
   <Folder Name="/IdentityServer/v8/Spaces/tests/">
     <Project Path="IdentityServer/v8/Spaces/tests/Spaces.PlaywrightTests/Spaces.PlaywrightTests.csproj" />
   </Folder>
+  <Folder Name="/IdentityServer/v8/SpacesAccountLockout/">
+    <File Path="IdentityServer/v8/SpacesAccountLockout/README.md" />
+  </Folder>
+  <Folder Name="/IdentityServer/v8/SpacesAccountLockout/aspire/">
+    <Project Path="IdentityServer/v8/SpacesAccountLockout/aspire/AppHost/AppHost.csproj" />
+  </Folder>
+  <Folder Name="/IdentityServer/v8/SpacesAccountLockout/src/">
+    <Project Path="IdentityServer/v8/SpacesAccountLockout/src/SpacesAccountLockout/SpacesAccountLockout.csproj" />
+  </Folder>
+  <Folder Name="/IdentityServer/v8/SpacesAccountLockout/tests/">
+    <Project Path="IdentityServer/v8/SpacesAccountLockout/tests/SpacesAccountLockout.PlaywrightTests/SpacesAccountLockout.PlaywrightTests.csproj" />
+  </Folder>
   <Folder Name="/IdentityServer/v8/Storage/">
     <File Path="IdentityServer/v8/Storage/README.md" />
     <Project Path="IdentityServer/v8/Storage/Storage.csproj" />

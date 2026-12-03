@@ -2,28 +2,59 @@
 
 This sample combines two other samples in this repository:
 
-- **[Spaces](../Spaces)**: running multiple isolated IdentityServer spaces (tenants) within a single ASP.NET Core host.
-- **[UserManagement/AccountLockout](../UserManagement/AccountLockout)**: full-account lockout policy implemented via customer-owned user profile attributes, enforced after authentication.
+- **[Spaces](../Spaces)**: runs multiple isolated IdentityServer spaces (tenants) in one ASP.NET Core host.
+- **[UserManagement/AccountLockout](../UserManagement/AccountLockout)**: locks whole accounts using custom user profile attributes. The lock is checked after authentication.
 
-The result is a multi-tenant IdentityServer where **each space has its own, independent administrator who can lock and unlock users in that space only**. Locking a user named `example-user` in `space1` has zero effect on the completely separate `example-user` profile in `space2` because, as in the Spaces sample, all profile/account data (including lockout state) is isolated per space.
+The result is a multi-tenant IdentityServer where **each space has its own administrator**. That admin can lock and unlock users in their own space only.
+
+Profile data, including lockout state, is isolated per space. Locking `example-user` in `space1` does nothing to the separate `example-user` account in `space2`.
 
 ## What This Sample Shows
 
 | Scenario | How It's Demonstrated |
 |----------|----------------------|
-| **Multi-tenant lockout isolation** | Each space seeds its own `admin` user and its own lockout attributes. Locking a user in one space never affects another space. |
-| **Per-space schema extension** | The user profile schema (username, lockout attributes, admin flag) is registered once in-memory and applies to every space, including Default, because `AddInMemoryDataExtensionSchemas` is schema-template-level, not per-space. |
-| **Post-authentication lockout check** | `Login.cshtml.cs` verifies the password first, then checks lockout. This avoids a pre-auth signal that would let an attacker enumerate which usernames exist or are locked. |
-| **Admin-only user management UI** | `/Admin/Users` lists the users of the *current* space and lets the admin lock (15 min / 1 hour / custom UTC / indefinite) or unlock any user except themselves. |
-| **Path-based space compatibility** | Admin pages use Razor `asp-page`/`asp-page-handler` helpers, so all links/forms correctly respect `PathBase` under path-routed spaces like `/space3`. |
-| **Host-based & path-based space resolution** | Inherited from Spaces: `space1.dev.localhost:5001`, `space2.dev.localhost:5001`, and path-based `/space3`. |
+| **Lockout isolation per space** | Each space seeds its own `admin` user and lockout attributes. A lock in one space never reaches another. |
+| **Shared schema extension** | The profile schema (username, lockout attributes, admin flag) is registered once. It applies to every space, including Default. |
+| **Lockout checked after authentication** | `Login.cshtml.cs` verifies the password first, then checks lockout. Checking earlier would let an attacker find out which usernames exist or are locked. |
+| **Admin-only user management UI** | `/Admin/Users` lists the users in the *current* space. The admin can lock a user (15 min, 1 hour, custom UTC time, or indefinitely) or unlock them. Admins can't lock themselves. |
+| **Path-based space support** | Admin pages use the Razor `asp-page` and `asp-page-handler` helpers. Links and forms keep the right `PathBase` under path-based spaces like `/space3`. |
+| **Host-based and path-based space resolution** | Same as Spaces: `space1.dev.localhost:5001`, `space2.dev.localhost:5001`, and `/space3`. |
 
 ## Design Choices
 
-- **Admin model**: Rather than a single fixed admin subject/username (as in the original AccountLockout sample, which uses one global `Sample:AdminSubjectId`), admin status here is a per-space boolean profile attribute, `is_admin`. Each space gets its own seeded `admin` user (username `admin`) with `is_admin = true`. This fits the Spaces model naturally, since every space has independently isolated user data anyway. A single global admin subject wouldn't make sense across spaces with disjoint `UserSubjectId` values. The `is_admin` claim is added to the session cookie the same way all other profile attributes are (`Login.cshtml.cs` already iterated `profile.Attributes` into claims), and an ASP.NET Core authorization policy (`Policies.Admin`, in `Policies.cs`) requires `is_admin == true`.
-- **Lockout attributes**: `account_locked_until` (DateTime) and `account_locked_indefinitely` (Boolean) are ported verbatim from `AccountLockoutProfileAttributes` / `AccountLockoutService` / `AccountLockoutModels` in UserManagement/AccountLockout. Because storage (and therefore `IUserProfileAdmin` / `IUserProfileSelfService`) is space-scoped, `AccountLockoutService` automatically operates on whichever space's data the current request/scope is resolved for. No special per-space plumbing was needed beyond what Spaces already provides.
-- **Schema registration**: Spaces extends the built-in user profile schema in-memory via `BuiltInSchemas.UserProfile.Extend(...)` in `Program.cs`. This sample extends that same call with the lockout and admin attributes alongside the existing `UserName` attribute, so every space created via `ISpaceAdmin.CreateAsync` (including Default) automatically gets the extended schema. No separate per-space schema bootstrap step (like `SchemaBootstrapper` in the SQLite-backed AccountLockout sample) is required because Spaces uses the in-memory SQLite storage with schema templates applied to all spaces uniformly.
-- **Tests**: The Playwright end-to-end tests from Spaces (`ClientCredentialsTests`, `LoginTests`) were ported to `tests/SpacesAccountLockout.PlaywrightTests` and adapted for this sample's namespace/fixture/resource name. A new `LockoutTests.cs` was added to prove lockout is isolated per space end-to-end: locking `example-user` in space1 rejects sign-in there with the expected lockout message, while `example-user` in space2 and Default still sign in normally; unlocking restores sign-in in space1; a non-admin cannot reach `/Admin/Users`; and each space's admin page only lists that space's own users. See "Running the Tests" below.
+### Admin model
+
+The original AccountLockout sample uses one global admin, set in `Sample:AdminSubjectId`. That doesn't work across spaces, because each space has its own users and its own `UserSubjectId` values.
+
+Here, admin status is a per-space profile attribute called `is_admin`. Each space seeds a user named `admin` with `is_admin = true`.
+
+`Login.cshtml.cs` already copies every profile attribute into the session cookie as a claim, so `is_admin` comes along for free. The `Policies.Admin` authorization policy in `Policies.cs` then requires `is_admin == true`.
+
+### Lockout attributes
+
+`account_locked_until` (DateTime) and `account_locked_indefinitely` (Boolean) come straight from the AccountLockout sample. So do `AccountLockoutProfileAttributes`, `AccountLockoutService`, and `AccountLockoutModels`.
+
+Storage is space-scoped, and so are `IUserProfileAdmin` and `IUserProfileSelfService`. `AccountLockoutService` therefore always works on the space resolved for the current request. No extra per-space plumbing was needed.
+
+### Schema registration
+
+The Spaces sample extends the built-in user profile schema in `Program.cs` with `BuiltInSchemas.UserProfile.Extend(...)`. This sample adds the lockout and admin attributes to that same call, next to `UserName`.
+
+Every space created with `ISpaceAdmin.CreateAsync`, including Default, gets the extended schema. The SQLite-based AccountLockout sample needs a `SchemaBootstrapper` step for this. Here it isn't needed, because schema templates apply to all spaces.
+
+### Tests
+
+The Playwright tests from Spaces (`ClientCredentialsTests` and `LoginTests`) now live in `tests/SpacesAccountLockout.PlaywrightTests`, adapted to this sample's names.
+
+A new `LockoutTests.cs` checks lockout isolation end to end:
+
+- Locking `example-user` in space1 blocks sign-in there and shows the lockout message.
+- `example-user` in space2 and Default can still sign in.
+- Unlocking restores sign-in in space1.
+- A non-admin can't open `/Admin/Users`.
+- Each admin page lists only its own space's users.
+
+See [Running the Tests](#running-the-tests).
 
 ## Spaces
 
@@ -32,7 +63,7 @@ The result is a multi-tenant IdentityServer where **each space has its own, inde
 | Default | Fallback (no explicit match) | `https://localhost:5001` |
 | space1 | Host-based | `https://space1.dev.localhost:5001` |
 | space2 | Host-based | `https://space2.dev.localhost:5001` |
-| space3 | Path-based | `https://localhost:5001/t/space3` |
+| space3 | Path-based | `https://localhost:5001/space3` |
 
 ## Demo Credentials
 
@@ -45,7 +76,7 @@ All passwords are `Pa$$Word123456789`.
 | space2 | `admin` | `space2-user` | `example-user` |
 | space3 | `admin` | _(none)_ | `example-user` |
 
-Every username above (including `admin` and `example-user`) is seeded **independently per space**. The same username in two different spaces is two completely separate accounts with separate lockout state.
+Every user above is seeded **separately in each space**. The same username in two spaces means two separate accounts, each with its own lockout state.
 
 ## Prerequisites
 
@@ -58,9 +89,9 @@ cd src/SpacesAccountLockout
 dotnet run
 ```
 
-The app launches at `https://localhost:5001`.
+The app starts at `https://localhost:5001`.
 
-Trust the ASP.NET Core development certificate if you haven't already:
+If you haven't trusted the ASP.NET Core development certificate yet, run:
 
 ```bash
 dotnet dev-certs https --trust
@@ -68,16 +99,18 @@ dotnet dev-certs https --trust
 
 ## Walkthrough: Lockout Is Isolated Per Space
 
-1. Navigate to `https://space1.dev.localhost:5001/Account/Login` and sign in as `admin` / `Pa$$Word123456789`.
-2. Click **Admin: Users** in the top nav (only visible because this account has `is_admin = true` in space1).
-3. Lock `example-user` for 15 minutes (or indefinitely).
-4. Sign out, then try to sign in as `example-user` in **space1**. Authentication succeeds, but you'll see *"This account is locked until ..."* and no session is issued.
-5. Now navigate to `https://space2.dev.localhost:5001/Account/Login` and sign in as **the same username**, `example-user` / `Pa$$Word123456789`. Sign-in succeeds normally: space2's `example-user` is a completely independent profile with its own (unlocked) lockout state.
-6. Back in space1, sign in as `admin` again, open **Admin: Users**, and unlock `example-user`. Signing in as `example-user` in space1 now succeeds again.
+1. Go to `https://space1.dev.localhost:5001/Account/Login` and sign in as `admin` / `Pa$$Word123456789`.
+2. Click **Admin: Users** in the top nav. It only shows up because this account has `is_admin = true` in space1.
+3. Lock `example-user` for 15 minutes, or indefinitely.
+4. Sign out and sign in as `example-user` in **space1**. The password is accepted, but you'll see *"This account is locked until ..."* and no session is created.
+5. Go to `https://space2.dev.localhost:5001/Account/Login` and sign in as `example-user` / `Pa$$Word123456789`. This works, because space2's `example-user` is a separate account that isn't locked.
+6. Back in space1, sign in as `admin`, open **Admin: Users**, and unlock `example-user`. That user can now sign in to space1 again.
 
 ## Running the Tests
 
-The E2E tests use [Playwright for .NET](https://playwright.dev/dotnet/) and [Aspire Testing](https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/testing) and live in `tests/SpacesAccountLockout.PlaywrightTests`. They spin up the full app (via the Aspire AppHost) and drive it with a real browser, including `ClientCredentialsTests` and `LoginTests` (ported from the Spaces sample) plus `LockoutTests` (new in this sample), which prove space-isolated lockout end-to-end.
+The end-to-end tests are in `tests/SpacesAccountLockout.PlaywrightTests`. They use [Playwright for .NET](https://playwright.dev/dotnet/) and [Aspire Testing](https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/testing).
+
+The tests start the full app through the Aspire AppHost and drive it with a real browser. The suite includes `ClientCredentialsTests` and `LoginTests` from the Spaces sample, plus the new `LockoutTests`.
 
 ```bash
 # Build first
@@ -90,13 +123,13 @@ pwsh tests/SpacesAccountLockout.PlaywrightTests/bin/Debug/net10.0/.playwright/pa
 dotnet test --project tests/SpacesAccountLockout.PlaywrightTests
 ```
 
-> The repository's root `global.json` configures `dotnet test` to use Microsoft.Testing.Platform (`"test": { "runner": "Microsoft.Testing.Platform" }`), which the xUnit v3 test project requires on the .NET 10 SDK.
+> The root `global.json` sets `dotnet test` to use Microsoft.Testing.Platform (`"test": { "runner": "Microsoft.Testing.Platform" }`). The xUnit v3 test project needs this on the .NET 10 SDK.
 
 ## How It Works
 
-### Space Resolution & Data Isolation
+### Space Resolution and Data Isolation
 
-Unchanged from Spaces: see [Spaces/Documentation.md](../Spaces/Documentation.md) for the full writeup of `ISpaceContextAccessor`, host vs. path resolution, and why all configuration/user data is isolated per space.
+This works the same as in the Spaces sample. See [Spaces/Documentation.md](../Spaces/Documentation.md) for details on `ISpaceContextAccessor`, host vs. path resolution, and how data is isolated per space.
 
 ### Schema Extension (`Program.cs`)
 
@@ -108,9 +141,9 @@ Unchanged from Spaces: see [Spaces/Documentation.md](../Spaces/Documentation.md)
     AccountLockoutProfileAttributes.IsAdmin)]);
 ```
 
-Because this call extends the built-in schema *template* used whenever a space's storage is provisioned, every space (Default, space1, space2, space3) ends up with the same extended user-profile schema automatically.
+This extends the schema *template* used whenever storage is set up for a space. Default, space1, space2, and space3 all end up with the same profile schema.
 
-### Post-Authentication Lockout Check (`Pages/Account/Login.cshtml.cs`)
+### Lockout Check After Authentication (`Pages/Account/Login.cshtml.cs`)
 
 ```csharp
 var profile = await profileSelfService.TryGetAsync(subjectId, ct);
@@ -138,11 +171,13 @@ builder.Services.AddAuthorizationBuilder()
     });
 ```
 
-`/Admin/Users` is decorated with `[Authorize(Policy = Policies.Admin)]`. Because `IUserProfileAdmin` and `AccountLockoutService` are resolved from the current (space-scoped) request pipeline (the same pipeline Spaces already sets up via `app.UseSpaceResolution()` running before IdentityServer/auth) every query and lock/unlock mutation on that page is automatically confined to the admin's own space.
+`/Admin/Users` has `[Authorize(Policy = Policies.Admin)]`.
+
+`app.UseSpaceResolution()` runs before IdentityServer and authentication. `IUserProfileAdmin` and `AccountLockoutService` are resolved after that, inside the current space. Every query, lock, and unlock on the page stays within the admin's own space.
 
 ### Storage Providers
 
-The sample stores everything in an in-memory SQLite database (`AddSqliteInMemory()`), so all spaces, users and lockout state are reset on restart. `Program.cs` contains commented-out alternatives:
+The sample uses an in-memory SQLite database (`AddSqliteInMemory()`). Spaces, users, and lockout state reset on every restart. `Program.cs` has commented-out alternatives:
 
 | Provider | Package | Registration |
 |---|---|---|
@@ -153,15 +188,16 @@ The sample stores everything in an in-memory SQLite database (`AddSqliteInMemory
 
 To switch:
 
-1. Uncomment the provider's `PackageVersion` in `Directory.Packages.props` and its `PackageReference` in `src/SpacesAccountLockout/SpacesAccountLockout.csproj`.
-2. In `Program.cs`, replace `.AddStorage(x => x.AddSqliteInMemory())` with the matching commented-out block and add the listed `using` directives.
-3. Provide the `ConnectionStrings:Storage` connection string, either:
-   - **with Aspire** (SQL Server, PostgreSQL, Oracle): in `aspire/AppHost/Program.cs`, uncomment the matching database resource and the `.WithReference(storage)` / `.WaitFor(storage)` lines, and uncomment its `Aspire.Hosting.*` package in `Directory.Packages.props` and `aspire/AppHost/AppHost.csproj`. Aspire then starts the database in a container (Docker or Podman required) and passes the connection string to the app. The resource is named `Storage` for that reason.
-   - **without Aspire**: add a `ConnectionStrings:Storage` entry to `appsettings.json` (or user secrets / environment variables). A SQLite file database works without a connection string; it defaults to `SpacesAccountLockout.db`.
+1. Uncomment the provider's `PackageVersion` in `Directory.Packages.props`. Then uncomment its `PackageReference` in `src/SpacesAccountLockout/SpacesAccountLockout.csproj`.
+2. In `Program.cs`, replace `.AddStorage(x => x.AddSqliteInMemory())` with the matching commented-out block. Add the `using` directives it lists.
+3. Provide a `ConnectionStrings:Storage` connection string, in one of two ways:
+   - **With Aspire** (SQL Server, PostgreSQL, Oracle): in `aspire/AppHost/Program.cs`, uncomment the database resource and its `.WithReference(storage)` and `.WaitFor(storage)` lines. Also uncomment its `Aspire.Hosting.*` package in `Directory.Packages.props` and `aspire/AppHost/AppHost.csproj`. Aspire then runs the database in a container (Docker or Podman required) and passes the connection string to the app. That's why the resource is named `Storage`.
+   - **Without Aspire**: add `ConnectionStrings:Storage` to `appsettings.json`, user secrets, or environment variables. A SQLite file database doesn't need one. It defaults to `SpacesAccountLockout.db`.
 
-The database schema is created at startup by `IStorageInstanceSchema.MigrateAsync`. `SeedData` skips seeding when any space already exists, so restarting against a persistent database keeps existing data, including lockout state. If a seed run is interrupted partway, start again from an empty database.
+`IStorageInstanceSchema.MigrateAsync` creates the database schema at startup. `SeedData` skips seeding if any space already exists. With a persistent database, your data and lockout state survive restarts. If seeding stops partway through, start over with an empty database.
 
 ## Further Reading
 
 - [Duende IdentityServer Documentation](https://docs.duendesoftware.com/identityserver/)
-- [Duende User Management](https://docs.duendesoftware.com/user-management/)
+- [IdentityServer Spaces](https://docs.duendesoftware.com/identityserver/spaces/)
+- [Duende User Management](https://docs.duendesoftware.com/identityserver/identity/user-management/)

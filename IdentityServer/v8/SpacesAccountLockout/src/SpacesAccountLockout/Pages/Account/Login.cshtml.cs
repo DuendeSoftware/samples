@@ -24,8 +24,7 @@ public class LoginModel(
     AccountLockoutService accountLockoutService,
     ISpaceContextAccessor spaceContextAccessor,
     ISpaceStore spaceStore,
-    IIdentityProviderStore identityProviders,
-    IConfiguration configuration) : PageModel
+    IIdentityProviderStore identityProviders) : PageModel
 {
     [BindProperty, Required]
     public string Username { get; set; } = string.Empty;
@@ -45,7 +44,7 @@ public class LoginModel(
     public string AdminUsername => DemoCredentials.AdminUsername;
 
     /// <summary>Demo password (shared across all spaces).</summary>
-    public string DemoPassword => configuration["Demo:Password"] ?? DemoCredentials.Password;
+    public string DemoPassword => DemoCredentials.Password;
 
     public string SpaceName { get; private set; } = "Default";
 
@@ -136,8 +135,17 @@ public class LoginModel(
 
         if (profile is not null)
         {
+            // Attributes tagged as NotAClaim in the schema (e.g. lockout state) stay out of the cookie.
+            var schema = await profileSelfService.GetSchemaAsync(ct);
+
             foreach (var (code, value) in profile.Attributes)
             {
+                if (schema.AttributeDefinitions.TryGetValue(code, out var definition)
+                    && definition.Tags.Contains(ProfileAttributeTags.NotAClaim))
+                {
+                    continue;
+                }
+
                 var val = value.UntypedValue?.ToString();
                 if (!string.IsNullOrWhiteSpace(val))
                 {
