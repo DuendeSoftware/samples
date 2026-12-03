@@ -9,7 +9,7 @@ using Duende.IdentityServer.Models;
 using Duende.IdentityServer.Stores.Storage;
 using Duende.IdentityServer.Stores.Storage.IdentityProviders;
 using Duende.Spaces;
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.UserManagement;
 using Duende.UserManagement.Authentication;
 using Duende.UserManagement.Profiles;
@@ -105,7 +105,7 @@ public class SeedData(IServiceProvider services)
     private async Task<SpaceId> CreateSpace(string name, string? matchOrigin = null, PathString? matchPath = null,
         CancellationToken ct = default)
     {
-        var saveResult = await spaceAdmin.CreateAsync(new CreateSpaceConfiguration
+        var saveResult = await spaceAdmin.CreateAsync(new CreateSpace
         {
             Name = name,
             MatchPatterns =
@@ -141,9 +141,9 @@ public class SeedData(IServiceProvider services)
             attributes.Set(AccountLockoutProfileAttributes.IsAdmin, true);
         }
         var userSubjectId = UserSubjectId.New();
-        var saved = await profileAdmin.TryAddAsync(userSubjectId, attributes.Validate(), ct);
+        var saved = await profileAdmin.CreateAsync(userSubjectId, attributes, ct);
 
-        if (saved == null)
+        if (!saved.IsSuccess)
         {
             throw new InvalidOperationException("Failed to save user");
         }

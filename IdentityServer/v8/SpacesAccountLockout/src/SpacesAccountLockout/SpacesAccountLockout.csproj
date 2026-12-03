@@ -6,10 +6,8 @@
 
   <ItemGroup>
     <PackageReference Include="Duende.IdentityServer" />
-    <PackageReference Include="Duende.Spaces" />
     <PackageReference Include="Duende.Storage.Sqlite" />
     <PackageReference Include="Duende.Storage" />
-    <PackageReference Include="Duende.UserManagement.IdentityServer8" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>
 

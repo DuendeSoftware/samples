@@ -1,7 +1,7 @@
 // Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.UserManagement;
 using Duende.UserManagement.Profiles;
 
@@ -87,11 +87,13 @@ public sealed class AccountLockoutService(
         Action<AttributeValueCollection> mutate,
         CancellationToken ct)
     {
-        var profile = await profileAdmin.TryGetAsync(subjectId, ct);
-        if (profile is null)
+        var profileResult = await profileAdmin.GetAsync(subjectId, ct);
+        if (!profileResult.Found)
         {
             return AccountLockoutMutationResult.Failure("The user profile could not be found.");
         }
+
+        var profile = profileResult.Item;
 
         var schema = await profileSelfService.GetSchemaAsync(ct);
 
