@@ -21,7 +21,7 @@ namespace PostQuantum.IdentityServer.PostQuantum;
 /// A JSON Web Key of type "AKP" (Algorithm Key Pair), which RFC 9964 uses for ML-DSA public keys.
 /// IdentityServer's <see cref="JsonWebKey"/> model has no <c>pub</c> member, so this subclass adds it.
 /// </summary>
-public class AkpJsonWebKey : JsonWebKey
+public sealed class AkpJsonWebKey : JsonWebKey
 {
     [JsonPropertyName("pub")]
     public string? pub { get; set; }
@@ -31,7 +31,7 @@ public class AkpJsonWebKey : JsonWebKey
 /// IdentityServer's discovery response generator only publishes RSA and EC keys and skips other key types,
 /// so this override adds the ML-DSA keys to the JWKS.
 /// </summary>
-public class PostQuantumDiscoveryResponseGenerator(
+public sealed class PostQuantumDiscoveryResponseGenerator(
     IdentityServerOptions options,
     IResourceStore resourceStore,
     IKeyMaterialService keys,
@@ -68,7 +68,7 @@ public class PostQuantumDiscoveryResponseGenerator(
 /// Writes the JWKS using each key's runtime type, so the <c>pub</c> member of <see cref="AkpJsonWebKey"/> is kept.
 /// IdentityServer's default writer serializes by declared type and would drop it.
 /// </summary>
-public class PostQuantumJsonWebKeysHttpWriter : IHttpResponseWriter<JsonWebKeysResult>
+public sealed class PostQuantumJsonWebKeysHttpWriter : IHttpResponseWriter<JsonWebKeysResult>
 {
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {

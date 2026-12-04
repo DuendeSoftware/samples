@@ -1,8 +1,10 @@
 # Post-quantum (ML-DSA) token signing sample
 
-> **Unsupported proof of concept.** This sample shows how ML-DSA token signing can be added to Duende IdentityServer through its extension points. It is not a feature of IdentityServer, Duende doesn't support it, and it isn't intended for production use.
+> **Unsupported proof of concept.** This sample shows how to try ML-DSA token signing with a static key in Duende IdentityServer. It is not a feature of IdentityServer, Duende doesn't support it, and it isn't intended for production use.
 
-This sample signs access tokens for `pqc.api` with ML-DSA-65 ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [RFC 9964](https://www.rfc-editor.org/info/rfc9964)), while the same IdentityServer keeps signing tokens for `classic.api` with RS256. The client validates both signatures using the public keys in IdentityServer's JWKS. The signing code is in [`IdentityServer/PostQuantum`](IdentityServer/PostQuantum).
+This sample signs access tokens for `pqc.api` with ML-DSA-65 ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [RFC 9964](https://www.rfc-editor.org/info/rfc9964)), while the same IdentityServer keeps signing tokens for `classic.api` with RS256. The client validates both signatures using the public keys in IdentityServer's JSON Web Key Set (JWKS). The signing code is in [`IdentityServer/PostQuantum`](IdentityServer/PostQuantum).
+
+The ML-DSA key is a fixed sample key embedded in the source code. IdentityServer's automatic key management does not rotate or protect it. Automatic key management support for post-quantum algorithms is planned for a future IdentityServer release. Until then, you can use a static key to evaluate post-quantum algorithms, or experiment with a custom `IKeyManager` implementation if you need to explore rotation and storage.
 
 Please take a look [here](https://docs.duendesoftware.com/identityserver/samples) to learn about the structure of our samples and how to run them.
 
@@ -37,7 +39,8 @@ docker run --rm -v "$PWD":/src:ro mcr.microsoft.com/dotnet/sdk:10.0-alpine sh -c
 ## Caveats
 
 - The .NET `MLDsa` API is marked `[Experimental]` (`SYSLIB5006`) and may change.
-- Key rotation relies on undocumented behavior of the key manager in IdentityServer 8.0.11. A startup compatibility check catches some incompatible changes, not all of them.
+- The embedded ML-DSA private key is public and intended only for this sample. Replace it before adapting the code for any other environment.
+- IdentityServer's automatic key management does not manage the ML-DSA key, so the sample does not demonstrate key rotation, protection, or storage.
 - Only client credentials access tokens are covered. ML-DSA signed ID tokens need more work, because IdentityServer's `at_hash` and `c_hash` calculation fails for `ML-DSA-65` and OpenID Connect hasn't defined those hashes for ML-DSA.
 - The ML-DSA-65 access token is about seven times the size of the RS256 one, which affects HTTP header limits and IdentityServer's input length limits, such as `InputLengthRestrictions.IdTokenHint`.
 - Every client downloads the same JWKS, including the `AKP` key. Some JWT libraries fail on key types they don't recognize instead of ignoring them, so test existing clients before publishing one.

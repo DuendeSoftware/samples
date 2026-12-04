@@ -1,62 +1,47 @@
 // Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using Duende.IdentityServer.Configuration;
+using System.Security.Cryptography;
 using Duende.IdentityServer.Endpoints.Results;
 using Duende.IdentityServer.Hosting;
 using Duende.IdentityServer.ResponseHandling;
-using Duende.IdentityServer.Services.KeyManagement;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
 
 namespace PostQuantum.IdentityServer.PostQuantum;
 
 public static class PostQuantumExtensions
 {
+    // This key is public sample data. Never use it outside local testing.
+    private const string StaticKeySeed = "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F";
+
     /// <summary>
-    /// Adds ML-DSA signing keys to IdentityServer's automatic key management and publishes them in the JWKS.
+    /// Adds a static ML-DSA signing key and publishes it in the JSON Web Key Set (JWKS).
     /// Classical keys stay the default. Clients and APIs opt in with <c>AllowedIdentityTokenSigningAlgorithms</c>
     /// and <c>AllowedAccessTokenSigningAlgorithms</c>.
     /// </summary>
     public static IIdentityServerBuilder AddPostQuantumSigning(this IIdentityServerBuilder builder, string algorithm)
     {
-        _ = MLDsaKeyContainer.ToMLDsaAlgorithm(algorithm); // fails fast on an unknown algorithm name
+        var mlDsa = MLDsa.ImportMLDsaPrivateSeed(
+            ToMLDsaAlgorithm(algorithm),
+            Convert.FromHexString(StaticKeySeed));
+        var key = new MlDsaSecurityKey(mlDsa);
+        key.KeyId = Base64UrlEncoder.Encode(key.ComputeJwkThumbprint());
 
-        var services = builder.Services;
-
-        // Add the slot to the key management options, after any classical algorithms configured by the host.
-        services.PostConfigure<IdentityServerOptions>(o => PostQuantumKeySlot.Add(o.KeyManagement, algorithm));
-        services.AddSingleton(sp => sp.GetRequiredService<IdentityServerOptions>()
-            .KeyManagement.SigningAlgorithms.OfType<PostQuantumKeySlot>().Single());
-
-        services.Decorate<ISigningKeyProtector>((sp, inner) => new PostQuantumKeyProtector(
-            inner,
-            sp.GetRequiredService<PostQuantumKeySlot>(),
-            sp.GetRequiredService<IdentityServerOptions>().KeyManagement,
-            sp.GetRequiredService<IDataProtectionProvider>()));
-        services.Decorate<IKeyManager>((sp, inner) =>
-            new PostQuantumKeyProjection(inner, sp.GetRequiredService<PostQuantumKeySlot>()));
-
-        services.Replace(ServiceDescriptor.Transient<IDiscoveryResponseGenerator, PostQuantumDiscoveryResponseGenerator>());
-        services.Replace(ServiceDescriptor.Transient<IHttpResponseWriter<JsonWebKeysResult>, PostQuantumJsonWebKeysHttpWriter>());
-
-        services.AddHostedService<PostQuantumCompatibilityCheck>();
+        builder.AddSigningCredential(key, algorithm);
+        builder.Services.Replace(
+            ServiceDescriptor.Transient<IDiscoveryResponseGenerator, PostQuantumDiscoveryResponseGenerator>());
+        builder.Services.Replace(
+            ServiceDescriptor.Transient<IHttpResponseWriter<JsonWebKeysResult>, PostQuantumJsonWebKeysHttpWriter>());
 
         return builder;
     }
 
-    /// <summary>Wraps the last registration of <typeparamref name="T"/> in a decorator, keeping its lifetime.</summary>
-    private static void Decorate<T>(this IServiceCollection services, Func<IServiceProvider, T, T> decorator)
-        where T : class
+    private static MLDsaAlgorithm ToMLDsaAlgorithm(string algorithm) => algorithm switch
     {
-        var original = services.Last(d => d.ServiceType == typeof(T));
-        services.Remove(original);
-        services.Add(new ServiceDescriptor(typeof(T), sp =>
-        {
-            var inner = original.ImplementationFactory?.Invoke(sp)
-                ?? original.ImplementationInstance
-                ?? ActivatorUtilities.CreateInstance(sp, original.ImplementationType!);
-            return decorator(sp, (T)inner);
-        }, original.Lifetime));
-    }
+        PostQuantumAlgorithms.MLDsa44 => MLDsaAlgorithm.MLDsa44,
+        PostQuantumAlgorithms.MLDsa65 => MLDsaAlgorithm.MLDsa65,
+        PostQuantumAlgorithms.MLDsa87 => MLDsaAlgorithm.MLDsa87,
+        _ => throw new ArgumentException($"'{algorithm}' is not an ML-DSA algorithm.", nameof(algorithm))
+    };
 }
