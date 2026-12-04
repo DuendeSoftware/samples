@@ -26,6 +26,9 @@ public sealed class PostQuantumKeySlot : SigningAlgorithmOptions
     /// <summary>The ML-DSA algorithm this slot stands for, for example "ML-DSA-65".</summary>
     public required string Algorithm { get; init; }
 
+    /// <summary>Age after which the key manager retires a key (rotation interval plus retention duration).</summary>
+    public required TimeSpan RetirementAge { get; init; }
+
     /// <summary>Adds the slot after the configured classical algorithms, so those stay the default.</summary>
     public static PostQuantumKeySlot Add(KeyManagementOptions options, string algorithm)
     {
@@ -38,13 +41,25 @@ public sealed class PostQuantumKeySlot : SigningAlgorithmOptions
         var slot = new PostQuantumKeySlot
         {
             Name = Candidates.Except(configured.Select(a => a.Name)).First(),
-            Algorithm = algorithm
+            Algorithm = algorithm,
+            RetirementAge = options.RotationInterval + options.RetentionDuration
         };
         options.SigningAlgorithms = [.. configured, slot];
         return slot;
     }
 
-    public void Remember(MLDsaKeyContainer key) => _keys[key.Id] = key;
+    public void Remember(MLDsaKeyContainer key)
+    {
+        _keys[key.Id] = key;
+
+        // Forget keys the key manager has retired, so their private key material isn't kept in memory.
+        // They aren't disposed here: a signing or validation operation may still hold a reference to one.
+        var retired = DateTime.UtcNow - RetirementAge;
+        foreach (var old in _keys.Values.Where(k => k.Created < retired))
+        {
+            _keys.TryRemove(old.Id, out _);
+        }
+    }
 
     /// <summary>Maps a key from the key manager to the ML-DSA key it stands for. Classical keys pass through.</summary>
     public KeyContainer Resolve(KeyContainer key)
