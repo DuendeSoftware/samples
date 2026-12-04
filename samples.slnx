@@ -599,6 +599,12 @@
     <Project Path="IdentityServer/v8/PAT/IdentityServerHost/IdentityServerHost.csproj" />
     <Project Path="IdentityServer/v8/PAT/PAT.AppHost/PAT.AppHost.csproj" />
   </Folder>
+  <Folder Name="/IdentityServer/v8/PostQuantum/">
+    <File Path="IdentityServer/v8/PostQuantum/README.md" />
+    <Project Path="IdentityServer/v8/PostQuantum/Client/Client.csproj" />
+    <Project Path="IdentityServer/v8/PostQuantum/IdentityServer/IdentityServer.csproj" />
+    <Project Path="IdentityServer/v8/PostQuantum/PostQuantum.AppHost/PostQuantum.AppHost.csproj" />
+  </Folder>
   <Folder Name="/IdentityServer/v8/Quickstarts/" />
   <Folder Name="/IdentityServer/v8/Quickstarts/1_ClientCredentials/" />
   <Folder Name="/IdentityServer/v8/Quickstarts/1_ClientCredentials/src/">
