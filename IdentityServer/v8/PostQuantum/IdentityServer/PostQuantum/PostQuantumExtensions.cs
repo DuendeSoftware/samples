@@ -14,7 +14,7 @@ namespace PostQuantum.IdentityServer.PostQuantum;
 public static class PostQuantumExtensions
 {
     /// <summary>
-    /// Adds a static ML-DSA signing key and publishes it in the JSON Web Key Set (JWKS).
+    /// Adds static ML-DSA signing and validation keys and publishes them in the JSON Web Key Set (JWKS).
     /// Classical keys stay the default. Clients and APIs opt in with <c>AllowedIdentityTokenSigningAlgorithms</c>
     /// and <c>AllowedAccessTokenSigningAlgorithms</c>.
     /// </summary>
@@ -23,18 +23,17 @@ public static class PostQuantumExtensions
         IConfiguration configuration,
         string algorithm)
     {
-        var key = MLDsaSigningKeyFactory.Create(configuration, algorithm);
+        var keys = MLDsaSigningKeyFactory.CreateAll(configuration, algorithm);
+        var signingKey = keys[0];
         builder.Services.AddSingleton<ISigningCredentialStore>(
-            new InMemorySigningCredentialsStore(new SigningCredentials(key, algorithm)));
+            new InMemorySigningCredentialsStore(new SigningCredentials(signingKey, algorithm)));
         builder.Services.AddSingleton<IValidationKeysStore>(
-            new InMemoryValidationKeysStore(
-            [
+            new InMemoryValidationKeysStore(keys.Select(key =>
                 new SecurityKeyInfo
                 {
                     Key = key,
                     SigningAlgorithm = algorithm
-                }
-            ]));
+                })));
 
         builder.Services.Replace(
             ServiceDescriptor.Transient<IDiscoveryResponseGenerator, PostQuantumDiscoveryResponseGenerator>());

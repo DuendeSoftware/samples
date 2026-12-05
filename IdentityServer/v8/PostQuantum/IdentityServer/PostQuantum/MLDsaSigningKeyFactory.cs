@@ -8,12 +8,19 @@ namespace PostQuantum.IdentityServer.PostQuantum;
 
 internal static class MLDsaSigningKeyFactory
 {
-    internal static MlDsaSecurityKey Create(IConfiguration configuration, string algorithm)
+    internal static IReadOnlyList<MlDsaSecurityKey> CreateAll(IConfiguration configuration, string algorithm)
     {
-        var seed = ReadPrivateSeed(configuration);
+        var mlDsaAlgorithm = ToMLDsaAlgorithm(algorithm);
+        return ReadPrivateSeeds(configuration)
+            .Select(seed => Create(seed, mlDsaAlgorithm))
+            .ToArray();
+    }
+
+    private static MlDsaSecurityKey Create(byte[] seed, MLDsaAlgorithm algorithm)
+    {
         try
         {
-            var key = new MlDsaSecurityKey(MLDsa.ImportMLDsaPrivateSeed(ToMLDsaAlgorithm(algorithm), seed));
+            var key = new MlDsaSecurityKey(MLDsa.ImportMLDsaPrivateSeed(algorithm, seed));
             key.KeyId = Base64UrlEncoder.Encode(key.ComputeJwkThumbprint());
             return key;
         }
@@ -23,32 +30,38 @@ internal static class MLDsaSigningKeyFactory
         }
     }
 
-    private static byte[] ReadPrivateSeed(IConfiguration configuration)
+    private static IEnumerable<byte[]> ReadPrivateSeeds(IConfiguration configuration)
     {
-        const string configurationKey = "PostQuantum:MLDsaPrivateSeed";
-        var configuredSeed = configuration[configurationKey]
-            ?? throw new InvalidOperationException(
-                $"Configure '{configurationKey}' with a Base64-encoded 32-byte ML-DSA private seed. " +
+        const string configurationKey = "PostQuantum:MLDsaPrivateSeeds";
+        var configuredSeeds = configuration.GetSection(configurationKey).GetChildren().ToArray();
+        if (configuredSeeds.Length == 0)
+        {
+            throw new InvalidOperationException(
+                $"Configure '{configurationKey}' with one or more Base64-encoded 32-byte ML-DSA private seeds. " +
                 "Run 'dotnet run --file SeedGenerator.cs' from the sample directory to generate one.");
-
-        byte[] seed;
-        try
-        {
-            seed = Convert.FromBase64String(configuredSeed);
-        }
-        catch (FormatException ex)
-        {
-            throw new InvalidOperationException(
-                $"The configured '{configurationKey}' value is not valid Base64.", ex);
         }
 
-        if (seed.Length != 32)
+        foreach (var configuredSeed in configuredSeeds)
         {
-            throw new InvalidOperationException(
-                $"The configured '{configurationKey}' value must decode to exactly 32 bytes.");
-        }
+            byte[] seed;
+            try
+            {
+                seed = Convert.FromBase64String(configuredSeed.Value ?? "");
+            }
+            catch (FormatException ex)
+            {
+                throw new InvalidOperationException(
+                    $"The configured '{configuredSeed.Path}' value is not valid Base64.", ex);
+            }
 
-        return seed;
+            if (seed.Length != 32)
+            {
+                throw new InvalidOperationException(
+                    $"The configured '{configuredSeed.Path}' value must decode to exactly 32 bytes.");
+            }
+
+            yield return seed;
+        }
     }
 
     private static MLDsaAlgorithm ToMLDsaAlgorithm(string algorithm) => algorithm switch
