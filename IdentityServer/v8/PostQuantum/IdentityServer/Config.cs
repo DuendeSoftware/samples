@@ -14,16 +14,16 @@ public static class Config
     ];
 
     /// <param name="postQuantumAlgorithm">
-    /// The ML-DSA algorithm to sign access tokens for "pqc-api" with, or null when the platform doesn't support it.
+    /// The ML-DSA algorithm to sign access tokens for "pqc-api" with.
     /// </param>
-    public static IEnumerable<ApiResource> GetApiResources(string? postQuantumAlgorithm)
+    public static IEnumerable<ApiResource> GetApiResources(string postQuantumAlgorithm)
     {
         // An API that opts in to ML-DSA signed access tokens.
-        var pqcApi = new ApiResource("pqc-api") { Scopes = { "pqc.api" } };
-        if (postQuantumAlgorithm is not null)
+        var pqcApi = new ApiResource("pqc-api")
         {
-            pqcApi.AllowedAccessTokenSigningAlgorithms.Add(postQuantumAlgorithm);
-        }
+            Scopes = { "pqc.api" },
+            AllowedAccessTokenSigningAlgorithms = { postQuantumAlgorithm }
+        };
 
         // An API that keeps receiving classical (RS256) access tokens.
         var classicApi = new ApiResource("classic-api")

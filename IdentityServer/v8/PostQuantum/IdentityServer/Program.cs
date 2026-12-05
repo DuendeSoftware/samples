@@ -11,21 +11,19 @@ builder.AddServiceDefaults();
 
 // ML-DSA needs OpenSSL 3.5+ on Linux, or Windows with ML-DSA support in CNG.
 // It isn't available on macOS in .NET 10 or .NET 11.
-var postQuantumAlgorithm = MLDsa.IsSupported ? PostQuantumAlgorithms.MLDsa65 : null;
-if (postQuantumAlgorithm is null)
+if (!MLDsa.IsSupported)
 {
-    Console.WriteLine("WARNING: ML-DSA is not supported on this platform. All tokens will be signed with RS256.");
+    throw new PlatformNotSupportedException(
+        "ML-DSA requires Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG.");
 }
 
+const string postQuantumAlgorithm = PostQuantumAlgorithms.MLDsa65;
 var identityServer = builder.Services.AddIdentityServer()
     .AddInMemoryApiScopes(Config.ApiScopes)
     .AddInMemoryApiResources(Config.GetApiResources(postQuantumAlgorithm))
     .AddInMemoryClients(Config.Clients);
 
-if (postQuantumAlgorithm is not null)
-{
-    identityServer.AddPostQuantumSigning(builder.Configuration, postQuantumAlgorithm);
-}
+identityServer.AddPostQuantumSigning(builder.Configuration, postQuantumAlgorithm);
 
 var app = builder.Build();
 

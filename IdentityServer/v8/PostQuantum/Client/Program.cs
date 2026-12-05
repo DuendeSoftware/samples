@@ -29,7 +29,7 @@ if (disco.IsError)
 
 Console.WriteLine($"Signing algorithms in discovery: {string.Join(", ", disco.TryGetStringArray("id_token_signing_alg_values_supported"))}");
 
-// The JWKS contains an "RSA" key and, when ML-DSA is enabled, an "AKP" key (RFC 9964).
+// The JWKS contains an "RSA" key and an "AKP" key (RFC 9964).
 var jwks = new JsonWebKeySet(await http.GetStringAsync(disco.JwksUri));
 foreach (var key in jwks.Keys)
 {

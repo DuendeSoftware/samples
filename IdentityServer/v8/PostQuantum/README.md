@@ -10,7 +10,7 @@ Please take a look [here](https://docs.duendesoftware.com/identityserver/samples
 
 ## Platform requirements
 
-ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG. macOS isn't supported in .NET 10 or .NET 11. On macOS, the sample still runs, but IdentityServer logs a warning and signs both tokens with RS256. To try ML-DSA on a Mac, use the Podman command below.
+ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG. The sample fails at startup when ML-DSA is unavailable. macOS isn't supported in .NET 10 or .NET 11, so use the Podman command below to run the sample on a Mac.
 
 ## How to Run
 
@@ -35,7 +35,7 @@ ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA sup
    ```
 
 1. Notice the `client` application is not running. It has already run and completed.
-1. View the console output of the `client` application. On a supported platform, it shows `signature: valid (ML-DSA-65)` for `pqc.api` and `signature: valid (RS256)` for `classic.api`. Run it again if you would like.
+1. View the console output of the `client` application. It shows `signature: valid (ML-DSA-65)` for `pqc.api` and `signature: valid (RS256)` for `classic.api`. Run it again if you would like.
 
 ### Running on macOS with Podman
 
