@@ -8,4 +8,5 @@
   <Project Path="Client/Client.csproj" />
   <Project Path="IdentityServer/IdentityServer.csproj" />
   <Project Path="PostQuantum.AppHost/PostQuantum.AppHost.csproj" />
+  <Project Path="SeedGenerator/SeedGenerator.csproj" />
 </Solution>

@@ -604,6 +604,7 @@
     <Project Path="IdentityServer/v8/PostQuantum/Client/Client.csproj" />
     <Project Path="IdentityServer/v8/PostQuantum/IdentityServer/IdentityServer.csproj" />
     <Project Path="IdentityServer/v8/PostQuantum/PostQuantum.AppHost/PostQuantum.AppHost.csproj" />
+    <Project Path="IdentityServer/v8/PostQuantum/SeedGenerator/SeedGenerator.csproj" />
   </Folder>
   <Folder Name="/IdentityServer/v8/Quickstarts/" />
   <Folder Name="/IdentityServer/v8/Quickstarts/1_ClientCredentials/" />
