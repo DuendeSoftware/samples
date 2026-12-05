@@ -17,7 +17,7 @@ ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA sup
 1. Generate a 32-byte private seed and store it with .NET user secrets:
 
    ```bash
-   seed="$(dotnet run --project SeedGenerator)"
+   seed="$(dotnet run --file SeedGenerator.cs)"
    dotnet user-secrets set \
      "PostQuantum:MLDsaPrivateSeed" \
      "$seed" \
@@ -42,7 +42,7 @@ From the root of the samples repository, run IdentityServer and the client in a 
 ```bash
 podman run --rm -v "$PWD":/src:ro mcr.microsoft.com/dotnet/sdk:10.0-alpine sh -c '
   cp -r /src /work && cd /work/IdentityServer/v8/PostQuantum &&
-  export PostQuantum__MLDsaPrivateSeed="$(dotnet run --project SeedGenerator)" &&
+  export PostQuantum__MLDsaPrivateSeed="$(dotnet run --file SeedGenerator.cs)" &&
   dotnet build IdentityServer && dotnet build Client &&
   (cd IdentityServer && ASPNETCORE_URLS=http://localhost:5001 dotnet run --no-build --no-launch-profile > /tmp/identityserver.log 2>&1 &) &&
   sleep 10 &&

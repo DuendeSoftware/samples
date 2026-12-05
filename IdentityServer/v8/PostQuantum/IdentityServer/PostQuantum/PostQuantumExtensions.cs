@@ -66,7 +66,7 @@ public static class PostQuantumExtensions
         var configuredSeed = configuration[configurationKey]
             ?? throw new InvalidOperationException(
                 $"Configure '{configurationKey}' with a Base64-encoded 32-byte ML-DSA private seed. " +
-                "Run 'dotnet run --project SeedGenerator' from the sample directory to generate one.");
+                "Run 'dotnet run --file SeedGenerator.cs' from the sample directory to generate one.");
 
         byte[] seed;
         try
