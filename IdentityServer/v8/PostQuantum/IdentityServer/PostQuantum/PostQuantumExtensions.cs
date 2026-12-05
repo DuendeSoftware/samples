@@ -4,7 +4,9 @@
 using System.Security.Cryptography;
 using Duende.IdentityServer.Endpoints.Results;
 using Duende.IdentityServer.Hosting;
+using Duende.IdentityServer.Models;
 using Duende.IdentityServer.ResponseHandling;
+using Duende.IdentityServer.Stores;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 
@@ -12,29 +14,77 @@ namespace PostQuantum.IdentityServer.PostQuantum;
 
 public static class PostQuantumExtensions
 {
-    // This key is public sample data. Never use it outside local testing.
-    private const string StaticKeySeed = "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F";
-
     /// <summary>
     /// Adds a static ML-DSA signing key and publishes it in the JSON Web Key Set (JWKS).
     /// Classical keys stay the default. Clients and APIs opt in with <c>AllowedIdentityTokenSigningAlgorithms</c>
     /// and <c>AllowedAccessTokenSigningAlgorithms</c>.
     /// </summary>
-    public static IIdentityServerBuilder AddPostQuantumSigning(this IIdentityServerBuilder builder, string algorithm)
+    public static IIdentityServerBuilder AddPostQuantumSigning(
+        this IIdentityServerBuilder builder,
+        IConfiguration configuration,
+        string algorithm)
     {
-        var mlDsa = MLDsa.ImportMLDsaPrivateSeed(
-            ToMLDsaAlgorithm(algorithm),
-            Convert.FromHexString(StaticKeySeed));
-        var key = new MlDsaSecurityKey(mlDsa);
-        key.KeyId = Base64UrlEncoder.Encode(key.ComputeJwkThumbprint());
+        var key = CreateStaticSigningKey(configuration, algorithm);
+        builder.Services.AddSingleton<ISigningCredentialStore>(
+            new InMemorySigningCredentialsStore(new SigningCredentials(key, algorithm)));
+        builder.Services.AddSingleton<IValidationKeysStore>(
+            new InMemoryValidationKeysStore(
+            [
+                new SecurityKeyInfo
+                {
+                    Key = key,
+                    SigningAlgorithm = algorithm
+                }
+            ]));
 
-        builder.AddSigningCredential(key, algorithm);
         builder.Services.Replace(
             ServiceDescriptor.Transient<IDiscoveryResponseGenerator, PostQuantumDiscoveryResponseGenerator>());
         builder.Services.Replace(
             ServiceDescriptor.Transient<IHttpResponseWriter<JsonWebKeysResult>, PostQuantumJsonWebKeysHttpWriter>());
 
         return builder;
+    }
+
+    private static MlDsaSecurityKey CreateStaticSigningKey(IConfiguration configuration, string algorithm)
+    {
+        var seed = ReadPrivateSeed(configuration);
+        try
+        {
+            var key = new MlDsaSecurityKey(MLDsa.ImportMLDsaPrivateSeed(ToMLDsaAlgorithm(algorithm), seed));
+            key.KeyId = Base64UrlEncoder.Encode(key.ComputeJwkThumbprint());
+            return key;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(seed);
+        }
+    }
+
+    private static byte[] ReadPrivateSeed(IConfiguration configuration)
+    {
+        const string configurationKey = "PostQuantum:MLDsaPrivateSeed";
+        var configuredSeed = configuration[configurationKey]
+            ?? throw new InvalidOperationException(
+                $"Configure '{configurationKey}' with a Base64-encoded 32-byte ML-DSA private seed.");
+
+        byte[] seed;
+        try
+        {
+            seed = Convert.FromBase64String(configuredSeed);
+        }
+        catch (FormatException ex)
+        {
+            throw new InvalidOperationException(
+                $"The configured '{configurationKey}' value is not valid Base64.", ex);
+        }
+
+        if (seed.Length != 32)
+        {
+            throw new InvalidOperationException(
+                $"The configured '{configurationKey}' value must decode to exactly 32 bytes.");
+        }
+
+        return seed;
     }
 
     private static MLDsaAlgorithm ToMLDsaAlgorithm(string algorithm) => algorithm switch

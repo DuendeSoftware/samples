@@ -24,7 +24,7 @@ var identityServer = builder.Services.AddIdentityServer()
 
 if (postQuantumAlgorithm is not null)
 {
-    identityServer.AddPostQuantumSigning(postQuantumAlgorithm);
+    identityServer.AddPostQuantumSigning(builder.Configuration, postQuantumAlgorithm);
 }
 
 var app = builder.Build();

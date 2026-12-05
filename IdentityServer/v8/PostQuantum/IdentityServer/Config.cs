@@ -26,7 +26,11 @@ public static class Config
         }
 
         // An API that keeps receiving classical (RS256) access tokens.
-        var classicApi = new ApiResource("classic-api") { Scopes = { "classic.api" } };
+        var classicApi = new ApiResource("classic-api")
+        {
+            Scopes = { "classic.api" },
+            AllowedAccessTokenSigningAlgorithms = { "RS256" }
+        };
 
         return [pqcApi, classicApi];
     }
