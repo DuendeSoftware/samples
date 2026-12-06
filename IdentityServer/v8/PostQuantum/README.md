@@ -26,7 +26,20 @@ At startup, the sample checks whether ML-DSA is available. ML-DSA in .NET needs 
 
    The key at index `0` signs new tokens. To rotate it, move the previous seed to index `1` and put a newly generated seed at index `0`. Keep previous seeds configured until every token they signed has expired.
 
-   In other environments, provide the same values through another .NET configuration provider. For example, set the `PostQuantum__MLDsaPrivateSeeds__0` and `PostQuantum__MLDsaPrivateSeeds__1` environment variables.
+   The equivalent JSON configuration is:
+
+   ```json
+   {
+     "PostQuantum": {
+       "MLDsaPrivateSeeds": [
+         "<current Base64 seed>",
+         "<previous Base64 seed>"
+       ]
+     }
+   }
+   ```
+
+   You can provide this structure through any .NET configuration source, but do not commit real private seeds to the repository.
 
 1. Run the Aspire project:
 
