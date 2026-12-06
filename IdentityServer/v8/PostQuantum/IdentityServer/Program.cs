@@ -14,7 +14,8 @@ builder.AddServiceDefaults();
 if (!MLDsa.IsSupported)
 {
     throw new PlatformNotSupportedException(
-        "ML-DSA requires Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG.");
+        "ML-DSA is unavailable on this platform. Run the sample on Linux with OpenSSL 3.5 or later, " +
+        "such as with the included Dockerfile, or on Windows with ML-DSA support in CNG.");
 }
 
 const string postQuantumAlgorithm = PostQuantumAlgorithms.MLDsa65;

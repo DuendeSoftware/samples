@@ -10,7 +10,7 @@ Please take a look [here](https://docs.duendesoftware.com/identityserver/samples
 
 ## Platform requirements
 
-ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG. The sample fails at startup when ML-DSA is unavailable. macOS isn't supported in .NET 10 or .NET 11, so use the Dockerfile below to run the sample in a Linux container.
+At startup, the sample checks whether ML-DSA is available. ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG. If the check finds that ML-DSA is unavailable, the sample stops and directs you to the Dockerfile below, which runs it in a Linux container.
 
 ## How to Run
 
