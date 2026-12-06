@@ -10,7 +10,7 @@ Please take a look [here](https://docs.duendesoftware.com/identityserver/samples
 
 ## Platform requirements
 
-ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG. The sample fails at startup when ML-DSA is unavailable. macOS isn't supported in .NET 10 or .NET 11, so use the Podman command below to run the sample on a Mac.
+ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA support in CNG. The sample fails at startup when ML-DSA is unavailable. macOS isn't supported in .NET 10 or .NET 11, so use the Dockerfile below to run the sample in a Linux container.
 
 ## How to Run
 
@@ -37,19 +37,16 @@ ML-DSA in .NET needs Linux with OpenSSL 3.5 or later, or Windows with ML-DSA sup
 1. Notice the `client` application is not running. It has already run and completed.
 1. View the console output of the `client` application. It shows `signature: valid (ML-DSA-65)` for `pqc.api` and `signature: valid (RS256)` for `classic.api`. Run it again if you would like.
 
-### Running on macOS with Podman
+### Running with Docker or Podman
 
-From the root of the samples repository, run IdentityServer and the client in a .NET 10 Alpine container, which ships OpenSSL 3.5. IdentityServer uses plain HTTP inside the container, so use this for local testing only.
+From the `IdentityServer/v8` directory, build and run the sample with Docker:
 
 ```bash
-podman run --rm -v "$PWD":/src:ro mcr.microsoft.com/dotnet/sdk:10.0-alpine sh -c '
-  cp -r /src /work && cd /work/IdentityServer/v8/PostQuantum &&
-  export PostQuantum__MLDsaPrivateSeeds__0="$(dotnet run --file SeedGenerator.cs)" &&
-  dotnet build IdentityServer && dotnet build Client &&
-  (cd IdentityServer && ASPNETCORE_URLS=http://localhost:5001 dotnet run --no-build --no-launch-profile > /tmp/identityserver.log 2>&1 &) &&
-  sleep 10 &&
-  IS_IN_ASPIRE=True IDENTITYSERVER_URL=http://localhost:5001 dotnet run --no-build --project Client'
+docker build --file PostQuantum/Dockerfile --tag duende-post-quantum .
+docker run --rm duende-post-quantum
 ```
+
+Podman accepts the same arguments, so replace `docker` with `podman` in both commands. The image generates a temporary private seed when the container starts, waits for IdentityServer's discovery endpoint, and then runs the client. IdentityServer uses plain HTTP inside the container, so use this for local testing only.
 
 ## Caveats
 
