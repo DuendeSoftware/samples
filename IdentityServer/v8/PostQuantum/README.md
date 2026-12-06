@@ -1,8 +1,8 @@
 # Post-quantum (ML-DSA) token signing sample
 
-> **Unsupported proof of concept.** This sample shows how to try ML-DSA token signing with a static key in Duende IdentityServer. It is not a feature of IdentityServer, Duende doesn't support it, and it isn't intended for production use.
+> **Unsupported proof of concept.** ML-DSA token signing is not a feature of IdentityServer, Duende doesn't support it, and this code isn't intended for production use.
 
-This sample configures two APIs with different signing requirements. Tokens for one API must use the post-quantum ML-DSA-65 algorithm ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [RFC 9964](https://www.rfc-editor.org/info/rfc9964)), while tokens for the other must use the classical RS256 algorithm. The client requests and validates a token for each API using the public keys in IdentityServer's JSON Web Key Set (JWKS). The signing code is in [`IdentityServer/PostQuantum`](IdentityServer/PostQuantum).
+This sample shows how Duende IdentityServer can sign tokens using a post-quantum algorithm. It configures two APIs with different signing requirements. Tokens for one API must use the post-quantum ML-DSA-65 algorithm ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [RFC 9964](https://www.rfc-editor.org/info/rfc9964)), while tokens for the other must use the classical RS256 algorithm. The client requests and validates a token for each API using the public keys in IdentityServer's JSON Web Key Set (JWKS). The signing code is in [`IdentityServer/PostQuantum`](IdentityServer/PostQuantum).
 
 The ML-DSA keys come from standard .NET configuration. The first configured key signs new tokens, and every configured key is published for validation. This supports manual rotation, but IdentityServer's automatic key management does not rotate or protect these keys. Automatic key management support for post-quantum algorithms is planned for a future IdentityServer release. Until then, you can use static keys to evaluate post-quantum algorithms, or experiment with a custom `IKeyManager` implementation if you need to explore automatic rotation and storage.
 
