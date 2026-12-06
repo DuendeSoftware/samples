@@ -46,7 +46,7 @@ docker build --file PostQuantum/Dockerfile --tag duende-post-quantum .
 docker run --rm duende-post-quantum
 ```
 
-Podman accepts the same arguments, so replace `docker` with `podman` in both commands. The image generates a temporary private seed when the container starts, waits for IdentityServer's discovery endpoint, and then runs the client. IdentityServer uses plain HTTP inside the container, so use this for local testing only.
+Podman accepts the same arguments, so replace `docker` with `podman` in both commands. The image generates a temporary private seed when the container starts, runs IdentityServer and the client together, and stops after the client completes. It is a self-contained test harness rather than a deployment image.
 
 ## Caveats
 
