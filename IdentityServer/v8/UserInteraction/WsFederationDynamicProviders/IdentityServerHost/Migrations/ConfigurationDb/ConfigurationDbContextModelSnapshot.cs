@@ -15,7 +15,7 @@ namespace IdentityServerHost.Migrations.ConfigurationDb
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.9");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("Duende.IdentityServer.EntityFramework.Entities.ApiResource", b =>
                 {
@@ -394,6 +394,9 @@ namespace IdentityServerHost.Migrations.ConfigurationDb
                     b.Property<string>("LogoUri")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("MaxPrivateKeyJwtLifetime")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool>("NonEditable")
                         .HasColumnType("INTEGER");
