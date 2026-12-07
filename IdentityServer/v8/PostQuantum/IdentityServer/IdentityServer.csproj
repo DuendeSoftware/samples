@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>duende-samples-post-quantum-identity-server</UserSecretsId>
+    <!-- The ML-DSA APIs in .NET are marked [Experimental] -->
+    <NoWarn>$(NoWarn);SYSLIB5006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- This sample uses IdentityServer 8.1 ahead of the other v8 samples. -->
+    <PackageReference Include="Duende.IdentityServer" VersionOverride="8.1.0-preview.8" />
+    <!--
+      ML-DSA support (MlDsaSecurityKey, "AKP" JSON Web Keys) was added in Microsoft.IdentityModel 8.23.
+      Duende.IdentityServer brings in an older version, so this sample references a newer one explicitly.
+    -->
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" VersionOverride="8.25.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" VersionOverride="8.25.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Aspire.ServiceDefaults\Aspire.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+</Project>
