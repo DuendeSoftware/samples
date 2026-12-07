@@ -32,7 +32,7 @@ Run this sample from a checkout of the samples repository. `TransportHints.cspro
 application. Copying only the `TransportHints` directory will not produce a standalone build; keep
 the repository structure, including `GettingStarted` and the shared build/package configuration.
 
-This sample references public User Management preview `2.0.0-preview.6`, available from nuget.org.
+This sample uses Duende IdentityServer `8.1.0`, which includes User Management and is available from nuget.org.
 Run from this directory:
 
 ```powershell
@@ -115,13 +115,10 @@ Challenges retain the package's default size.
 
 | Package | Version |
 |---------|---------|
-| `Duende.IdentityServer` | `8.1.0-preview.6` |
-| `Duende.Storage.Sqlite` | `2.0.0-preview.6` |
-| `Duende.UserManagement.IdentityServer8` | `2.0.0-preview.6` |
-| `Microsoft.Data.Sqlite` | `10.0.11` |
+| `Duende.IdentityServer` | `8.1.0` |
+| `Duende.Storage.Sqlite` | `2.0.0` |
+| `Microsoft.Data.Sqlite` | `10.0.15` |
 
-Duende previews are pinned with project-local `VersionOverride` entries. The direct SQLite provider
-reference uses the repository's existing central version, rather than the preview's older transitive
-provider and native SQLite dependency. Shared package versions are unchanged.
+All versions come from the shared central package versions.
 This sample does not implement signature-verifier or attestation-format-validator extensions.
-The IdentityServer integration resolves `Duende.UserManagement` at `2.0.0-preview.6` transitively.
+User Management ships in `Duende.IdentityServer`.

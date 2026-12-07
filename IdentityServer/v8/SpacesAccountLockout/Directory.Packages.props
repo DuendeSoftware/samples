@@ -4,13 +4,13 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Duende.IdentityServer" Version="8.1.0-preview.8" />
-    <PackageVersion Include="Duende.Storage" Version="2.0.0-preview.8" />
-    <PackageVersion Include="Duende.Storage.Sqlite" Version="2.0.0-preview.8" />
+    <PackageVersion Include="Duende.IdentityServer" Version="8.1.0" />
+    <PackageVersion Include="Duende.Storage" Version="2.0.0" />
+    <PackageVersion Include="Duende.Storage.Sqlite" Version="2.0.0" />
     <!-- Alternative storage providers (see the storage section in src/SpacesAccountLockout/Program.cs):
-    <PackageVersion Include="Duende.Storage.MsSql" Version="2.0.0-preview.8" />
-    <PackageVersion Include="Duende.Storage.PostgreSql" Version="2.0.0-preview.8" />
-    <PackageVersion Include="Duende.Storage.Oracle" Version="2.0.0-preview.8" />
+    <PackageVersion Include="Duende.Storage.MsSql" Version="2.0.0" />
+    <PackageVersion Include="Duende.Storage.PostgreSql" Version="2.0.0" />
+    <PackageVersion Include="Duende.Storage.Oracle" Version="2.0.0" />
     -->
   </ItemGroup>
   <ItemGroup>

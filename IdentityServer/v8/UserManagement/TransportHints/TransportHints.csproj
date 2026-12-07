@@ -5,9 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Duende.IdentityServer" VersionOverride="8.1.0-preview.6" />
-    <PackageReference Include="Duende.Storage.Sqlite" VersionOverride="2.0.0-preview.6" />
-    <PackageReference Include="Duende.UserManagement.IdentityServer8" VersionOverride="2.0.0-preview.6" />
+    <PackageReference Include="Duende.IdentityServer" />
+    <PackageReference Include="Duende.Storage.Sqlite" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
   </ItemGroup>
   <ItemGroup>

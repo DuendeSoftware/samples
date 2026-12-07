@@ -3,8 +3,8 @@
 A Duende User Management sample showing generated challenge lengths, an explicit
 64-byte configuration, and startup validation of the 16-byte minimum.
 
-This sample uses public User Management preview `2.0.0-preview.6`, which includes startup validation
-and is available from nuget.org.
+This sample uses Duende IdentityServer `8.1.0`, which includes User Management and the startup
+validation, and is available from nuget.org.
 
 ## Run with 64-Byte Challenges
 
@@ -94,12 +94,9 @@ production use. No data import or migration of existing databases is needed.
 
 | Package | Version |
 |---------|---------|
-| `Duende.IdentityServer` | `8.1.0-preview.6` |
-| `Duende.Storage.Sqlite` | `2.0.0-preview.6` |
-| `Duende.UserManagement.IdentityServer8` | `2.0.0-preview.6` |
-| `Microsoft.Data.Sqlite` | `10.0.11` |
+| `Duende.IdentityServer` | `8.1.0` |
+| `Duende.Storage.Sqlite` | `2.0.0` |
+| `Microsoft.Data.Sqlite` | `10.0.15` |
 
-Duende previews use project-local `VersionOverride` entries. The direct SQLite provider reference
-uses the existing central version instead of the preview's older transitive provider/native SQLite
-dependency. Shared versions are unchanged. No custom cryptographic extension or challenge store is used.
-The IdentityServer integration resolves `Duende.UserManagement` at `2.0.0-preview.6` transitively.
+All versions come from the shared central package versions. No custom cryptographic extension or
+challenge store is used. User Management ships in `Duende.IdentityServer`.

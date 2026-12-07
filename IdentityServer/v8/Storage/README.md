@@ -14,10 +14,10 @@ The sample demonstrates:
 
 ## Run the sample
 
-The sample uses the latest prerelease packages required by this functionality:
+The sample uses these packages:
 
-- `Duende.IdentityServer` `8.1.0-preview.6`
-- `Duende.Storage.Sqlite` `2.0.0-preview.6`
+- `Duende.IdentityServer` `8.1.0`
+- `Duende.Storage.Sqlite` `2.0.0`
 
 From this directory, run:
 

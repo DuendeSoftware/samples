@@ -10,7 +10,6 @@
   <ItemGroup>
     <PackageReference Include="Duende.IdentityServer" />
     <PackageReference Include="Duende.Storage.Sqlite" />
-    <PackageReference Include="Duende.UserManagement.IdentityServer8" />
   </ItemGroup>
 
 </Project>
