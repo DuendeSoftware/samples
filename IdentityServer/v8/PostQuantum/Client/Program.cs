@@ -71,6 +71,9 @@ foreach (var scope in new[] { "pqc.api", "classic.api" })
     {
         ValidIssuer = disco.Issuer,
         ValidAudience = scope == "pqc.api" ? "pqc-api" : "classic-api",
+        ValidAlgorithms = scope == "pqc.api"
+            ? [SecurityAlgorithms.MlDsa65]
+            : [SecurityAlgorithms.RsaSha256],
         IssuerSigningKeys = jwks.GetSigningKeys()
     });
 
