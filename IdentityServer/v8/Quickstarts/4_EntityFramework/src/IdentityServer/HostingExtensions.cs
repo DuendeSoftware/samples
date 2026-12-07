@@ -60,12 +60,12 @@ internal static class HostingExtensions
         const string connectionString = @"Data Source=Duende.IdentityServer.Quickstart.EntityFramework.db";
 
         builder.Services.AddIdentityServer()
-            .AddConfigurationStore(options =>
+            .AddEntityFrameworkConfigurationStore(options =>
             {
                 options.ConfigureDbContext = b => b.UseSqlite(connectionString,
                     sql => sql.MigrationsAssembly(migrationsAssembly));
             })
-            .AddOperationalStore(options =>
+            .AddEntityFrameworkOperationalStore(options =>
             {
                 options.ConfigureDbContext = b => b.UseSqlite(connectionString,
                     sql => sql.MigrationsAssembly(migrationsAssembly));
