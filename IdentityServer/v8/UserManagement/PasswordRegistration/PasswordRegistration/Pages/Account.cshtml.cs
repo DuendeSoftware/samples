@@ -3,7 +3,7 @@
 
 using Duende.IdentityModel;
 using Duende.IdentityServer.Extensions;
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.UserManagement.Profiles;
 
 using Microsoft.AspNetCore.Authentication;

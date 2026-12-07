@@ -1,8 +1,8 @@
 // Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using Duende.Storage.EntityAttributeValue;
-using Duende.Storage.Querying;
+using Duende.IdentityServer.DataExtensions;
+using Duende.IdentityServer.Models;
 using Duende.UserManagement;
 using Duende.UserManagement.Profiles;
 using Microsoft.AspNetCore.Mvc;
@@ -21,11 +21,11 @@ public sealed class UsersModel(IUserProfileAdmin profileAdmin) : PageModel
 
     public async Task OnGetAsync()
     {
-        QueryRequest request;
+        QueryRequest<UserProfileFilter, UserProfileSortField> request;
 
         if (string.IsNullOrWhiteSpace(Filter))
         {
-            request = QueryRequest.Empty;
+            request = new QueryRequest<UserProfileFilter, UserProfileSortField>();
         }
         else
         {
@@ -35,12 +35,12 @@ public sealed class UsersModel(IUserProfileAdmin profileAdmin) : PageModel
                 return;
             }
 
-            request = QueryRequest.Create(FilterBy.FromSearchExpression(searchExpression));
+            request = new QueryRequest<UserProfileFilter, UserProfileSortField> { Filter = searchExpression };
         }
 
         var result = await profileAdmin.QueryAsync(request, HttpContext.RequestAborted);
 
-        Results = result.Items.Select(p => new UserRow
+        Results = result.Results.Select(p => new UserRow
         {
             SubjectId = p.SubjectId,
             Email = p.Attributes.TryGetValue(OidcStandardAttributes.Email.Code, out var email)

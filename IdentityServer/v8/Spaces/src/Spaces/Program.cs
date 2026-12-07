@@ -5,7 +5,7 @@ using Duende.IdentityServer;
 using Duende.IdentityServer.UserManagement;
 using Duende.IdentityServer.Validation;
 using Duende.Spaces;
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.Storage.Schema;
 using Duende.Storage.Sqlite;
 using Duende.UserManagement;

@@ -14,7 +14,7 @@ public sealed class LockoutAwarePasskeySignInHandler(
 {
     public async Task<IResult> SignInAsync(HttpContext context, UserAuthenticators user, bool userVerified, bool backedUp, CancellationToken ct)
     {
-        var profile = await profileAdmin.TryGetAsync(user.SubjectId, ct);
+        var profile = (await profileAdmin.GetAsync(user.SubjectId, ct)).Item;
         if (profile is null)
         {
             return Results.Problem(

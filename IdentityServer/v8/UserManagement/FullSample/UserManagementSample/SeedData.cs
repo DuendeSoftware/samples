@@ -1,8 +1,8 @@
 // Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using Duende.Storage.EntityAttributeValue;
-using Duende.Storage.Querying;
+using Duende.IdentityServer.DataExtensions;
+using Duende.IdentityServer.Models;
 using Duende.UserManagement.Authentication;
 using Duende.UserManagement.Authentication.Otp;
 using Duende.UserManagement.Authentication.Passwords;
@@ -41,7 +41,7 @@ internal static class SeedData
 
 
         var profileAdmin = services.GetRequiredService<IUserProfileAdmin>();
-        var schemaAdmin = services.GetRequiredService<IUserProfileSchemaAdmin>();
+        var schemaAdmin = services.GetRequiredService<ISchemaAdmin>();
         var authenticatorsAdmin = services.GetRequiredService<IUserAuthenticatorsAdmin>();
         var importer = services.GetRequiredService<IUserImporter>();
 
@@ -61,9 +61,9 @@ internal static class SeedData
         await SeedBobAsync(profileAdmin, authenticatorsAdmin);
         await SeedAliceAsync(profileAdmin, importer, passwordHashAlgorithm);
 
-        var allProfiles = await profileAdmin.QueryAsync(QueryRequest.Empty, default);
+        var allProfiles = await profileAdmin.QueryAsync(new QueryRequest<UserProfileFilter, UserProfileSortField>(), default);
         var allAuthenticators = await authenticatorsAdmin.QueryAsync(QueryRequest.Empty, default);
-        Console.WriteLine($"Seeded {allProfiles.Items.Count} user profiles and {allAuthenticators.Items.Count} authenticators.");
+        Console.WriteLine($"Seeded {allProfiles.Results.Count} user profiles and {allAuthenticators.Results.Count} authenticators.");
 
     }
 
@@ -72,8 +72,8 @@ internal static class SeedData
         IUserAuthenticatorsAdmin authenticatorsAdmin)
     {
         // Idempotency check — skip if Bob already exists
-        var existing = await profileAdmin.TryGetAsync(EmailCode, BobEmail, default);
-        if (existing is not null)
+        var existing = await profileAdmin.GetByAttributeAsync(EmailCode, BobEmail, default);
+        if (existing.Found)
         {
             return;
         }
@@ -85,14 +85,14 @@ internal static class SeedData
         attributes.Set(NameCode, "Bob Smith");
         attributes.Set(LocationCode, "somewhere");
 
-        var profile = await profileAdmin.TryAddAsync(UserSubjectId.New(), attributes.Validate(), default);
-        if (profile is null)
+        var profile = await profileAdmin.CreateAsync(UserSubjectId.New(), attributes, default);
+        if (!profile.IsSuccess)
         {
             throw new InvalidOperationException("Failed to create Bob's user profile.");
         }
 
         var otpAddress = new OtpAddress(OtpChannel.Email, EmailAddress.Create(BobEmail));
-        await authenticatorsAdmin.TryAddAsync(profile.SubjectId, [otpAddress], [], default);
+        await authenticatorsAdmin.TryAddAsync(profile.Id, [otpAddress], [], default);
     }
 
     private static async Task SeedAliceAsync(
@@ -102,8 +102,8 @@ internal static class SeedData
     {
 
         // Idempotency check — skip if Alice already exists
-        var existing = await profileAdmin.TryGetAsync(EmailCode, AliceEmail, default);
-        if (existing is not null)
+        var existing = await profileAdmin.GetByAttributeAsync(EmailCode, AliceEmail, default);
+        if (existing.Found)
         {
             return;
         }
@@ -133,12 +133,20 @@ internal static class SeedData
         }
     }
 
-    private static async Task EnsureAttributeAsync(IUserProfileSchemaAdmin schemaAdmin, AttributeDefinition definition)
+    private static async Task EnsureAttributeAsync(ISchemaAdmin schemaAdmin, AttributeDefinition definition)
     {
-        var existing = await schemaAdmin.GetAllAttributeDefinitionsAsync(default);
-        if (!existing.ContainsKey(definition.Code))
+        var schemaId = SchemaId.UserProfile;
+        var existing = await schemaAdmin.GetAsync(schemaId, default);
+        if (!existing.Found)
         {
-            await schemaAdmin.TryAddAttributeDefinitionAsync(definition, default);
+            await schemaAdmin.CreateAsync(new SchemaConfiguration { SchemaId = schemaId, AttributeDefinitions = [definition] }, default);
+            return;
+        }
+
+        if (existing.Item.AttributeDefinitions.All(candidate => candidate.Code != definition.Code))
+        {
+            existing.Item.AttributeDefinitions.Add(definition);
+            await schemaAdmin.UpdateAsync(schemaId, existing.Item, existing.Version, default);
         }
     }
 }

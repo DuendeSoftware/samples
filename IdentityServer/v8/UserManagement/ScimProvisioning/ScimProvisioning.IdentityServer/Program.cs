@@ -4,14 +4,13 @@
 using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
 using Duende.IdentityServer.UserManagement;
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.Storage.Schema;
 using Duende.Storage.Sqlite;
 using Duende.UserManagement;
 using Duende.UserManagement.Authentication;
 using Duende.UserManagement.Profiles;
 using Duende.UserManagement.Scim;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using ScimProvisioning.IdentityServer;
 using Secret = Duende.IdentityServer.Models.Secret;
@@ -29,7 +28,6 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<OtpCookie>();
 builder.Services.AddDataProtection().SetApplicationName("ScimProvisioning");
 
-#pragma warning disable duende_experimental
 builder.Services.AddIdentityServer(options =>
     {
         options.IssuerUri = issuerUri.AbsoluteUri.TrimEnd('/');
@@ -72,11 +70,6 @@ builder.Services.AddIdentityServer(options =>
             AllowedScopes = { "scim.read" }
         }
     ]);
-#pragma warning restore duende_experimental
-
-// Workaround for Duende.UserManagement 2.0.0-preview.6: the SCIM bearer scheme receives its
-// Authority too late to build its metadata configuration, so valid tokens fail validation.
-builder.Services.Configure<JwtBearerOptions>("DuendeScimBearer", options => options.Authority = issuerUri.AbsoluteUri.TrimEnd('/'));
 
 var app = builder.Build();
 
@@ -100,9 +93,7 @@ app.MapStaticAssets();
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapUserManagement();
-#pragma warning disable duende_experimental
 app.MapScim();
-#pragma warning restore duende_experimental
 app.MapDefaultEndpoints();
 
 app.Run();

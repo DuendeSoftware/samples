@@ -28,6 +28,11 @@ builder.Services
     // Add Identity server
     .AddIdentityServer()
 
+    // Store user management data in SQLite
+    .AddStorage(storage => storage.AddSqlite(opt =>
+        opt.ConnectionString = "Data Source=../db/usermanagement.db"))
+    .AddDynamicSchemas()
+
     // Add and configure user management
     .AddUserManagement(um =>
     {
@@ -53,10 +58,6 @@ builder.Services
             // but you could also implement a custom delivery mechanism, e.g. for sending OTP's via SMS.
             _ = authentication.UseSmtpOtpDispatcher(options => builder.Configuration.GetSection("Smtp").Bind(options));
         });
-
-        // Store user management data in sql lite
-        um.AddSqliteStore(opt =>
-            opt.ConnectionString = "Data Source=../db/usermanagement.db");
     })
     .AddInMemoryClients([
         new Client
@@ -120,7 +121,7 @@ if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
     using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<IDatabaseSchema>().MigrateAsync(CancellationToken.None);
+    await scope.ServiceProvider.GetRequiredService<IStorageInstanceSchema>().MigrateAsync(CancellationToken.None);
     SeedData.EnsureSeedData(app);
 }
 else

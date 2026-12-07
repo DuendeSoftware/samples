@@ -9,7 +9,7 @@ using Duende.IdentityServer.Admin;
 using Duende.IdentityServer.Admin.Clients;
 using Duende.IdentityServer.Services;
 using Duende.IdentityServer.Stores;
-using Duende.Storage.Querying;
+using Duende.IdentityServer.Models;
 using Duende.Storage.Schema;
 using Duende.Storage.Sqlite;
 using Microsoft.AspNetCore.HostFiltering;
@@ -96,10 +96,10 @@ app.MapGet("/sample/clients", async (
 
     return Results.Ok(new
     {
-        result.Items,
+        Items = result.Results,
         result.TotalCount,
-        result.HasMoreData,
-        result.NextToken
+        HasMoreData = result.HasNextResults,
+        NextToken = result.ResultsToken
     });
 
 }).RequireAuthorization("admin");

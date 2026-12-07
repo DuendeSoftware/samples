@@ -8,9 +8,6 @@ This sample connects two applications through SCIM 2.0:
 > [!IMPORTANT]
 > Duende User Management implements **inbound** SCIM only. The Directory project is not a Duende feature. It exists to show what a SCIM client sends.
 
-> [!NOTE]
-> SCIM support is experimental in Duende User Management `2.0.0-preview.6`. The sample opts in with `#pragma warning disable duende_experimental`.
-
 ## Running the sample
 
 ### Prerequisites
@@ -60,18 +57,6 @@ Every Directory action prints a short result with status codes and ids. The samp
   - `scim-reader` with scope `scim.read`, for trying read-only access
 
 With the default SCIM authorization, writes require scope `scim`, reads accept `scim` or `scim.read`, and tokens must carry the `urn:duende:scim` audience. Requests without a token get `401` and a `scim.read` token gets `403` on writes.
-
-### Known limitations in 2.0.0-preview.6
-
-- **Bearer token signing-key discovery.** The `DuendeScimBearer` JWT bearer scheme receives its `Authority` too late to discover signing keys, so valid tokens are rejected with `401 invalid_token`. The sample sets the authority directly:
-
-  ```csharp
-  builder.Services.Configure<JwtBearerOptions>("DuendeScimBearer", options => options.Authority = issuer);
-  ```
-
-  Remove this once the product fix ships.
-- **Looking profiles up by `userName`.** `IUserProfileAdmin.TryGetAsync(DefaultScimUserSchema.UserName.Code, value)` does not find SCIM-provisioned profiles. The login page uses a filtered `QueryAsync` and requires exactly one exact match instead.
-- **`externalId` is not returned.** The Directory sends `externalId`, but the destination does not return it on users or groups. The Directory doesn't implement reconciliation; it resolves user ids by `userName` only to create a group with members.
 
 ## Signing in as a provisioned user
 

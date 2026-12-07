@@ -2,7 +2,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using System.ComponentModel.DataAnnotations;
-using Duende.Storage.Querying;
 using Duende.UserManagement;
 using Duende.UserManagement.Authentication;
 using Duende.UserManagement.Authentication.Otp;
@@ -60,20 +59,6 @@ public sealed class LoginModel(
         return RedirectToPage("VerifyOtp");
     }
 
-    // TryGetAsync(userName, value) does not find SCIM-provisioned profiles in 2.0.0-preview.6,
-    // so look the profile up with a filtered query and require exactly one exact match.
-    private async Task<UserProfile?> FindProvisionedProfileAsync(string userName, CancellationToken ct)
-    {
-        if (userName.Contains('"') || userName.Contains('\\'))
-        {
-            return null;
-        }
-
-        var filter = SearchExpression.Create($"{DefaultScimUserSchema.UserName.Code} eq \"{userName}\"");
-        var result = await profiles.QueryAsync(QueryRequest.Create(FilterBy.FromSearchExpression(filter)), ct);
-        var matches = result.Items.Where(profile =>
-            profile.Attributes.TryGetValue(DefaultScimUserSchema.UserName.Code, out var value)
-            && string.Equals(value.UntypedValue as string, userName, StringComparison.Ordinal)).ToList();
-        return matches.Count == 1 ? matches[0] : null;
-    }
+    private async Task<UserProfile?> FindProvisionedProfileAsync(string userName, CancellationToken ct) =>
+        (await profiles.GetByAttributeAsync(DefaultScimUserSchema.UserName.Code, userName, ct)).Item;
 }
