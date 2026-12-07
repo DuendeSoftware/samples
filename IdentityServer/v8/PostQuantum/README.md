@@ -62,6 +62,7 @@ Podman accepts the same arguments, so replace `docker` with `podman` in both com
 ## Caveats
 
 - The .NET `MLDsa` API is marked `[Experimental]` (`SYSLIB5006`) and may change.
+- The configured ML-DSA key becomes IdentityServer's default signing key, because IdentityServer prefers configured signing credentials over automatically managed keys. Clients and APIs that don't set `AllowedIdentityTokenSigningAlgorithms` or `AllowedAccessTokenSigningAlgorithms` receive ML-DSA signed tokens. That's why `classic-api` explicitly allows only RS256.
 - The configured ML-DSA private seeds are static. Protect them as secrets, and use different seeds in each environment.
 - IdentityServer's automatic key management does not manage the ML-DSA key, so the sample does not demonstrate key rotation, protection, or storage.
 - Only client credentials access tokens are covered. ML-DSA signed ID tokens need more work, because IdentityServer's `at_hash` and `c_hash` calculation fails for `ML-DSA-65` and OpenID Connect hasn't defined those hashes for ML-DSA.

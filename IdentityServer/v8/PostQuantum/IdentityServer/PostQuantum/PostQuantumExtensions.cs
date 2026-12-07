@@ -15,8 +15,10 @@ public static class PostQuantumExtensions
 {
     /// <summary>
     /// Adds static ML-DSA signing and validation keys and publishes them in the JSON Web Key Set (JWKS).
-    /// Classical keys stay the default. Clients and APIs opt in with <c>AllowedIdentityTokenSigningAlgorithms</c>
-    /// and <c>AllowedAccessTokenSigningAlgorithms</c>.
+    /// The first configured key signs new tokens, and every configured key is published for validation.
+    /// Because this registers a signing credential store, IdentityServer uses the ML-DSA key by default for clients
+    /// and APIs that don't restrict their signing algorithms. Restrict them with
+    /// <c>AllowedIdentityTokenSigningAlgorithms</c> and <c>AllowedAccessTokenSigningAlgorithms</c>.
     /// </summary>
     public static IIdentityServerBuilder AddPostQuantumSigning(
         this IIdentityServerBuilder builder,
