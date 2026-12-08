@@ -4,6 +4,6 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
 //Only start the BFF project. The BlazorWasm project is hosted by the BFF project
-builder.AddProject<Projects.BFF>("bff");
+builder.AddDotnetProject("bff", "../BFF/BFF.csproj");
 
 builder.Build().Run();

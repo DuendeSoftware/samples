@@ -5,10 +5,10 @@ using Microsoft.Extensions.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var api1 = builder.AddProject<Projects.OpenApi_Api1>(Services.Api1.ToString());
+var api1 = builder.AddDotnetProject(Services.Api1.ToString(), "../OpenApi.Api1/OpenApi.Api1.csproj");
 
-var api2 = builder.AddProject<Projects.OpenApi_Api2>(Services.Api2.ToString());
-var bff = builder.AddProject<Projects.OpenApi_Bff>(Services.Bff.ToString());
+var api2 = builder.AddDotnetProject(Services.Api2.ToString(), "../OpenApi.Api2/OpenApi.Api2.csproj");
+var bff = builder.AddDotnetProject(Services.Bff.ToString(), "../OpenApi.Bff/OpenApi.Bff.csproj");
 
 bff.WithReference(api1)
     .WithReference(api2)

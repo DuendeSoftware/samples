@@ -3,9 +3,9 @@
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var idp = builder.AddProject<Projects.IdentityServer>("identityserver");
+var idp = builder.AddDotnetProject("identityserver", "../IdentityServer/IdentityServer.csproj");
 
-builder.AddProject<Projects.Client>("client")
+builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WaitFor(idp)
     .WithEnvironment("IS_IN_ASPIRE", true.ToString());
 

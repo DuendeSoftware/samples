@@ -3,13 +3,13 @@
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var idp = builder.AddProject<Projects.IdentityServerHost>("identityserverhost");
+var idp = builder.AddDotnetProject("identityserverhost", "../IdentityServerHost/IdentityServerHost.csproj");
 
-var api = builder.AddProject<Projects.Api>("api");
+var api = builder.AddDotnetProject("api", "../Api/Api.csproj");
 
 var patParameter = builder.AddParameter("generated-pat");
 
-var client = builder.AddProject<Projects.Client>("client")
+var client = builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WithArgs("--pat", patParameter);
 
 builder.Build().Run();

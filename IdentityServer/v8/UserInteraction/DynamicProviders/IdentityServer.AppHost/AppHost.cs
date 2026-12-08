@@ -1,6 +1,6 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var idsvr = builder.AddProject<Projects.IdentityServerHost>("identityserverhost");
+var idsvr = builder.AddDotnetProject("identityserverhost", "../IdentityServerHost/IdentityServerHost.csproj");
 
 idsvr.WithCommand(
         name: "seed",
@@ -41,7 +41,7 @@ idsvr.WithCommand(
             IsHighlighted = true
         });
 
-builder.AddProject<Projects.Client>("client")
+builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WaitFor(idsvr);
 
 builder.Build().Run();

@@ -5,9 +5,9 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var clientResourceParameter = builder.AddParameter("resource", "help");
 
-var idp = builder.AddProject<Projects.IdentityServerHost>("identityserver");
+var idp = builder.AddDotnetProject("identityserver", "../IdentityServerHost/IdentityServerHost.csproj");
 
-var client = builder.AddProject<Projects.Client>("client")
+var client = builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WithArgs("--resource", clientResourceParameter);
 
 builder.Build().Run();

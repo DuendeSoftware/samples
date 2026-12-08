@@ -11,11 +11,11 @@ var builder = DistributedApplication.CreateBuilder(args);
 var (sp1PfxBase64, sp1CertBase64, password) = GenerateSpSigningCertificate("SAML SP1 Signing (Dev)");
 var (sp2PfxBase64, sp2CertBase64, _) = GenerateSpSigningCertificate("SAML SP2 Signing (Dev)");
 
-var idp = builder.AddProject<Projects.IdentityServerHost>("identityserverhost")
+var idp = builder.AddDotnetProject("identityserverhost", "../IdentityServerHost/IdentityServerHost.csproj")
     .WithEnvironment("Sp1SigningCertificate", sp1CertBase64)
     .WithEnvironment("Sp2SigningCertificate", sp2CertBase64);
 
-builder.AddProject<Projects.ServiceProvider>("hr-portal")
+builder.AddDotnetProject("hr-portal", "../ServiceProvider/ServiceProvider.csproj")
     .WithEnvironment("SpEntityId", "https://localhost:5002")
     .WithEnvironment("SpBaseUrl", "https://localhost:5002")
     .WithEnvironment("AppName", "HR Portal")
@@ -24,7 +24,7 @@ builder.AddProject<Projects.ServiceProvider>("hr-portal")
     .WithHttpsEndpoint(port: 5002, name: "https", isProxied: false)
     .WaitFor(idp);
 
-builder.AddProject<Projects.ServiceProvider>("expense-tracker")
+builder.AddDotnetProject("expense-tracker", "../ServiceProvider/ServiceProvider.csproj")
     .WithEnvironment("SpEntityId", "https://localhost:5003")
     .WithEnvironment("SpBaseUrl", "https://localhost:5003")
     .WithEnvironment("AppName", "Expense Tracker")

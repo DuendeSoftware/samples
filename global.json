@@ -4,9 +4,6 @@
     "rollForward": "latestMinor",
     "allowPrerelease": false
   },
-  "msbuild-sdks": {
-    "Aspire.AppHost.Sdk": "13.4.5"
-  },
   "test": {
     "runner": "Microsoft.Testing.Platform"
   }

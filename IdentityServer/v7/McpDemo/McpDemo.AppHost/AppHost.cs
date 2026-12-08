@@ -3,12 +3,12 @@
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var idp = builder.AddProject<Projects.McpDemo_IdentityServer>("mcpdemo-identityserver");
+var idp = builder.AddDotnetProject("mcpdemo-identityserver", "../McpDemo.IdentityServer/McpDemo.IdentityServer.csproj");
 
-var mcpServer = builder.AddProject<Projects.McpDemo_McpServer>("mcpdemo-mcpserver")
+var mcpServer = builder.AddDotnetProject("mcpdemo-mcpserver", "../McpDemo.McpServer/McpDemo.McpServer.csproj")
     .WaitFor(idp);
 
-builder.AddProject<Projects.McpDemo_Client>("mcpdemo-client")
+builder.AddDotnetProject("mcpdemo-client", "../McpDemo.Client/McpDemo.Client.csproj")
     .WaitFor(idp)
     .WaitFor(mcpServer);
 

@@ -26,7 +26,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 //     .WithDataVolume()
 //     .AddDatabase("Storage", "FREEPDB1");
 
-builder.AddProject<Projects.SpacesAccountLockout>("SpacesAccountLockout")
+builder.AddDotnetProject("SpacesAccountLockout", "../../src/SpacesAccountLockout/SpacesAccountLockout.csproj")
     // .WithReference(storage)
     // .WaitFor(storage)
     .WithEndpoint("https", e =>
