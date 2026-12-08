@@ -4,7 +4,7 @@
 using System.Globalization;
 using AccountLockout.Services;
 using Duende.IdentityModel;
-using Duende.Storage.Querying;
+using Duende.IdentityServer.Models;
 using Duende.UserManagement;
 using Duende.UserManagement.Profiles;
 using Microsoft.AspNetCore.Authorization;
@@ -29,10 +29,10 @@ public sealed class UsersModel(
 
     public async Task OnGetAsync()
     {
-        var result = await profileAdmin.QueryAsync(QueryRequest.Empty, HttpContext.RequestAborted);
+        var result = await profileAdmin.QueryAsync(new QueryRequest<UserProfileFilter, UserProfileSortField>(), HttpContext.RequestAborted);
         var currentAdminSubjectId = User.FindFirst(JwtClaimTypes.Subject)?.Value;
 
-        Users = [.. result.Items
+        Users = [.. result.Results
             .Select(profile =>
             {
                 var state = accountLockoutService.GetState(profile);

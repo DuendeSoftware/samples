@@ -4,7 +4,7 @@
 using System.ComponentModel.DataAnnotations;
 
 using Duende.IdentityModel;
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.Storage.Internal.Outbox;
 using Duende.UserManagement;
 using Duende.UserManagement.Profiles;

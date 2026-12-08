@@ -1,7 +1,7 @@
-﻿// Copyright (c) Duende Software. All rights reserved.
+// Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.UserManagement;
 using Duende.UserManagement.Authentication;
 using Duende.UserManagement.Authentication.Otp;
@@ -26,8 +26,8 @@ public sealed class SampleDataSeeder(
     private async Task EnsureUserAsync(SeededUser user, CancellationToken ct)
     {
         var subjectId = UserSubjectId.Create(user.SubjectId);
-        var bySubject = await profileAdmin.TryGetAsync(subjectId, ct);
-        var byEmail = await profileAdmin.TryGetAsync(AccountLockoutProfileAttributes.Email.Code, user.Email, ct);
+        var bySubject = (await profileAdmin.GetAsync(subjectId, ct)).Item;
+        var byEmail = (await profileAdmin.GetByAttributeAsync(AccountLockoutProfileAttributes.Email.Code, user.Email, ct)).Item;
 
         if (bySubject is null && byEmail is not null && byEmail.SubjectId != subjectId)
         {
@@ -41,8 +41,8 @@ public sealed class SampleDataSeeder(
             attributes.Set(AccountLockoutProfileAttributes.Email.Code, user.Email);
             attributes.Set(AccountLockoutProfileAttributes.Name.Code, user.Name);
 
-            var created = await profileAdmin.TryAddAsync(subjectId, attributes.Validate(), ct);
-            if (created is null)
+            var created = await profileAdmin.CreateAsync(subjectId, attributes, ct);
+            if (!created.IsSuccess)
             {
                 throw new InvalidOperationException($"Failed to create the seeded user '{user.Email}'.");
             }

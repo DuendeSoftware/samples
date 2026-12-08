@@ -9,7 +9,7 @@ using Spaces.Seed;
 using System.Security.Claims;
 using Duende.IdentityModel.Client;
 using Duende.Spaces;
-using Duende.Storage.Querying;
+using Duende.IdentityServer.Models;
 
 namespace Spaces.Pages;
 
@@ -116,7 +116,7 @@ public sealed class IndexModel(
         {
             new("Default", "https://localhost:5001")
         };
-        foreach (var spaceItem in allSpaces)
+        foreach (var spaceItem in allSpaces.Results)
         {
             var uri = await GetUriFor(spaceItem.Id, ct);
 

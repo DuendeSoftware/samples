@@ -25,13 +25,11 @@ builder.Services
     .AddInMemoryIdentityResources(Config.IdentityResources)
     .AddInMemoryApiScopes(Config.ApiScopes)
     .AddInMemoryClients(Config.Clients)
-    .AddUserManagement(options =>
+    .AddStorage(storage => storage.AddSqlite(o =>
     {
-        options.AddSqliteStore(o =>
-        {
-            o.ConnectionString = "Data Source=usermanagement.db";
-        });
-    });
+        o.ConnectionString = "Data Source=usermanagement.db";
+    }))
+    .AddUserManagement(options => { });
 
 builder.Services.AddSingleton<IOtpDispatcher, ConsoleOtpDispatcher>();
 
@@ -43,7 +41,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     await scope.ServiceProvider
-        .GetRequiredService<IDatabaseSchema>()
+        .GetRequiredService<IStorageInstanceSchema>()
         .MigrateAsync(CancellationToken.None);
 }
 

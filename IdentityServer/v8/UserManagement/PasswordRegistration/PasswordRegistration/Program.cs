@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using Duende.IdentityServer;
+using Duende.IdentityServer.DataExtensions;
 using Duende.Storage.Schema;
 using Duende.Storage.Sqlite;
 using Duende.UserManagement;
@@ -45,6 +46,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddDataProtection();
 
 var isBuilder = builder.Services.AddIdentityServer();
+isBuilder.AddStorage(storage => storage.AddSqlite(o => o.ConnectionString = "Data Source=password-registration-sample.db"));
+isBuilder.AddDynamicSchemas();
 isBuilder.AddUserManagement(configure =>
     {
         _ = configure.Authentication(authentication =>
@@ -65,8 +68,6 @@ isBuilder.AddUserManagement(configure =>
             _ = authentication.UseSmtpOtpDispatcher(options => builder.Configuration.GetSection("Smtp").Bind(options));
             _ = authentication.AddPasswordValidator<BlocklistPasswordValidator>();
         });
-
-        configure.AddSqliteStore(o => o.ConnectionString = "Data Source=password-registration-sample.db");
     });
 
 // OtpCookie adds the ability to store OTP-related data in a secure cookie between requests
@@ -85,10 +86,10 @@ Console.CancelKeyPress += (_, e) =>
 
 // Initialize Persona database
 using var scope = app.Services.CreateScope();
-await scope.ServiceProvider.GetRequiredService<IDatabaseSchema>().MigrateAsync(cts.Token);
+await scope.ServiceProvider.GetRequiredService<IStorageInstanceSchema>().MigrateAsync(cts.Token);
 
 // Bootstrap Persona user schema with custom attributes
-await scope.ServiceProvider.GetRequiredService<IUserProfileSchemaAdmin>().BootstrapAsync(cts.Token);
+await scope.ServiceProvider.GetRequiredService<ISchemaAdmin>().BootstrapAsync(cts.Token);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

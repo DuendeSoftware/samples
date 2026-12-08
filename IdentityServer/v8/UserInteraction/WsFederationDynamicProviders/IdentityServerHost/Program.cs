@@ -33,13 +33,13 @@ var idsvrBuilder = builder.Services.AddIdentityServer(options =>
 })
     .AddTestUsers(TestUsers.Users)
     // this adds the config data from DB (clients, resources, CORS)
-    .AddConfigurationStore(options =>
+    .AddEntityFrameworkConfigurationStore(options =>
     {
         options.ConfigureDbContext = b =>
             b.UseSqlite(connectionString, dbOpts => dbOpts.MigrationsAssembly(typeof(Program).Assembly.FullName));
     })
     // this adds the operational data from DB (codes, tokens, consents)
-    .AddOperationalStore(options =>
+    .AddEntityFrameworkOperationalStore(options =>
     {
         options.ConfigureDbContext = b =>
             b.UseSqlite(connectionString, dbOpts => dbOpts.MigrationsAssembly(typeof(Program).Assembly.FullName));

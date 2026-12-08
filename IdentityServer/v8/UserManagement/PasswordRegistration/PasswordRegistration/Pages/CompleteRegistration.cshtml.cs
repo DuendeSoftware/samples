@@ -6,7 +6,7 @@ using System.Security.Claims;
 
 using Duende.IdentityModel;
 using Duende.IdentityServer;
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.UserManagement.Authentication.Otp;
 using Duende.UserManagement.Profiles;
 

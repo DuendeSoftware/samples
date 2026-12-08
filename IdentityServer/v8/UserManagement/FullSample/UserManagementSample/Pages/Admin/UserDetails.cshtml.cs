@@ -1,7 +1,7 @@
 // Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using Duende.UserManagement;
 using Duende.UserManagement.Authentication;
 using Duende.UserManagement.Profiles;
@@ -32,7 +32,7 @@ public sealed class UserDetailsModel(
 
         SubjectId = id;
 
-        var profile = await profileAdmin.TryGetAsync(id, HttpContext.RequestAborted);
+        var profile = (await profileAdmin.GetAsync(id, HttpContext.RequestAborted)).Item;
         if (profile is null)
         {
             ErrorMessage = "User profile not found.";

@@ -17,7 +17,7 @@
                     {
                         <div class="row">
                             <div class="col text-center">
-                                @if (Model.UserSessions.HasPrevResults)
+                                @if (Model.UserSessions.HasPreviousResults)
                                 {
                                     <a class="btn btn-primary" asp-page="/ServerSideSessions/Index" asp-route-prev="true" asp-route-filter="@Model.Filter" asp-route-token="@Model.UserSessions.ResultsToken">Prev</a>
                                 }

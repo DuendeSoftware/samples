@@ -9,7 +9,7 @@ using Duende.IdentityServer.Admin.IdentityResources;
 using Duende.IdentityServer.Models;
 using Duende.IdentityServer.Stores.Storage;
 using Duende.Storage;
-using Duende.Storage.EntityAttributeValue;
+using Duende.IdentityServer.DataExtensions;
 using SecretHashAlgorithm = Duende.IdentityServer.Admin.SecretHashAlgorithm;
 
 namespace Storage;

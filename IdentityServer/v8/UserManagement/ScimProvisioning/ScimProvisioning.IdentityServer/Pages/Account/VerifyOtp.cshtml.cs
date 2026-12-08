@@ -34,7 +34,7 @@ public sealed class VerifyOtpModel(IOtpAuthenticator authenticator, IUserProfile
 
         var ct = HttpContext.RequestAborted;
         var expectedSubject = UserSubjectId.Create(state.SubjectId);
-        var profile = await profiles.TryGetAsync(expectedSubject, ct);
+        var profile = (await profiles.GetAsync(expectedSubject, ct)).Item;
         var registeredName = profile?.Attributes.TryGetValue(DefaultScimUserSchema.UserName.Code, out var name) == true
             ? name.UntypedValue?.ToString() : null;
         if (profile is null || !string.Equals(registeredName, state.Email, StringComparison.Ordinal))
