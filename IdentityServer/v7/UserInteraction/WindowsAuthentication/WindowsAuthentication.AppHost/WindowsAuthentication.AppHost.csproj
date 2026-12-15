@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\IdentityServerHost\IdentityServerHost.csproj" />
+    <ProjectReference Include="..\IdentityServerHost\IdentityServerHost.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <ProjectReference Include="..\Client\Client.csproj" />
   </ItemGroup>
 

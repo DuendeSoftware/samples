@@ -1,8 +1,8 @@
-﻿{
+{
   "profiles": {
     "Host6": {
       "commandName": "Project",
-      "dotnetRunMessages": "true",
+      "dotnetRunMessages": true,
       "launchBrowser": true,
       "applicationUrl": "https://localhost:6001",
       "environmentVariables": {
