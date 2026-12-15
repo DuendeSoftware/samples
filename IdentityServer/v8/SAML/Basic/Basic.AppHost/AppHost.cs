@@ -10,10 +10,10 @@ var builder = DistributedApplication.CreateBuilder(args);
 // The IdP needs the public key to validate those signatures.
 var (pfxBase64, certBase64, password) = GenerateSpSigningCertificate();
 
-var idp = builder.AddProject<Projects.IdentityServerHost>("identityserverhost")
+var idp = builder.AddDotnetProject("identityserverhost", "../IdentityServerHost/IdentityServerHost.csproj")
     .WithEnvironment("SpSigningCertificate", certBase64);
 
-builder.AddProject<Projects.ServiceProvider>("serviceprovider")
+builder.AddDotnetProject("serviceprovider", "../ServiceProvider/ServiceProvider.csproj")
     .WithEnvironment("SpSigningCertificatePfx", pfxBase64)
     .WithEnvironment("SpSigningCertificatePassword", password)
     .WaitFor(idp);

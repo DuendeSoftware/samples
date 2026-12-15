@@ -8,7 +8,7 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
     .WithEndpoint(8028, 8025, "http", name: "http", isProxied: false);
 
 var smtp = mailpit.GetEndpoint("smtp");
-var destination = builder.AddProject<Projects.ScimProvisioning_IdentityServer>("identityserver")
+var destination = builder.AddDotnetProject("identityserver", "../ScimProvisioning.IdentityServer/ScimProvisioning.IdentityServer.csproj")
     .WaitForStart(mailpit)
     .WithEnvironment("Smtp__Host", smtp.Property(EndpointProperty.Host))
     .WithEnvironment("Smtp__Port", smtp.Property(EndpointProperty.Port))
@@ -19,7 +19,7 @@ var destination = builder.AddProject<Projects.ScimProvisioning_IdentityServer>("
 var authority = destination.GetEndpoint("https");
 destination.WithEnvironment("Sample__IssuerUri", authority);
 
-builder.AddProject<Projects.ScimProvisioning_Directory>("directory")
+builder.AddDotnetProject("directory", "../ScimProvisioning.Directory/ScimProvisioning.Directory.csproj")
     .WithReference(destination)
     .WaitFor(destination)
     .WithEnvironment("Scim__Authority", authority)

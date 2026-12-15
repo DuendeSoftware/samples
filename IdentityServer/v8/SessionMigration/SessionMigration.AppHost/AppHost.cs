@@ -1,5 +1,5 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddProject<Projects.SessionMigration>("sessionmigration");
+builder.AddDotnetProject("sessionmigration", "../SessionMigration.csproj");
 
 builder.Build().Run();

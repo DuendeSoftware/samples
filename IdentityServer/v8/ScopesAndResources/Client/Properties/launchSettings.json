@@ -2,7 +2,6 @@
   "profiles": {
     "Client": {
       "commandName": "Project",
-      "commandLineArgs": "--resource help",
       "launchBrowser": true,
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"

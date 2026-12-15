@@ -9,14 +9,14 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
     .WithEndpoint(port: 1025, targetPort: 1025, name: "smtp", isProxied: false);
 var smtpEndpoint = mailpit.GetEndpoint("smtp");
 
-var identityServer = builder.AddProject<Projects.UserManagementSample>("identity-server")
+var identityServer = builder.AddDotnetProject("identity-server", "../UserManagementSample/UserManagementSample.csproj")
     .WaitFor(mailpit)
     .WithSmtp(smtpEndpoint);
 
-builder.AddProject<Projects.UserManagementSample_Client>("client")
+builder.AddDotnetProject("client", "../UserManagementSample.Client/UserManagementSample.Client.csproj")
     .WithReference(identityServer);
 
-builder.AddProject<Projects.UserManagementSample_AspNetIdentitySource>("aspnet-identity-source");
+builder.AddDotnetProject("aspnet-identity-source", "../UserManagementSample.AspNetIdentitySource/UserManagementSample.AspNetIdentitySource.csproj");
 
 builder.Build().Run();
 

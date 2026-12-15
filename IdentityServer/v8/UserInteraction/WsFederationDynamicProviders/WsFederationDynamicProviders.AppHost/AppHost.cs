@@ -1,8 +1,8 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var idp = builder.AddProject<Projects.IdentityServerHost>("identityserverhost");
+var idp = builder.AddDotnetProject("identityserverhost", "../IdentityServerHost/IdentityServerHost.csproj");
 
-builder.AddProject<Projects.Client>("client")
+builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WaitFor(idp);
 
 idp.WithCommand(

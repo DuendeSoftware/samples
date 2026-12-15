@@ -3,12 +3,12 @@
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var api = builder.AddProject<Projects.Api>("api");
-var webClient = builder.AddProject<Projects.WebClient>("web-client");
-var jsClient = builder.AddProject<Projects.JavaScriptClient>("javascript-client");
-var idp = builder.AddProject<Projects.IdentityServer>("identityserver");
+var api = builder.AddDotnetProject("api", "../Api/Api.csproj");
+var webClient = builder.AddDotnetProject("web-client", "../WebClient/WebClient.csproj");
+var jsClient = builder.AddDotnetProject("javascript-client", "../JavaScriptClient/JavaScriptClient.csproj");
+var idp = builder.AddDotnetProject("identityserver", "../IdentityServer/IdentityServer.csproj");
 
-builder.AddProject<Projects.Client>("client")
+builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WaitFor(api)
     .WaitFor(webClient)
     .WaitFor(jsClient)

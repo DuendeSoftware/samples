@@ -1,14 +1,14 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var idp = builder.AddProject<Projects.IdentityServer>("identityserverhost");
+var idp = builder.AddDotnetProject("identityserverhost", "../../IdentityServerHost/IdentityServer.csproj");
 
-var configuration = builder.AddProject<Projects.Configuration>("configuration-api")
+var configuration = builder.AddDotnetProject("configuration-api", "../Configuration/Configuration.csproj")
     .WaitFor(idp);
 
-builder.AddProject<Projects.SimpleApi>("simple-api")
+builder.AddDotnetProject("simple-api", "../../../Apis/SimpleApi/SimpleApi.csproj")
     .WaitFor(idp);
 
-builder.AddProject<Projects.ConsoleDcrClient>("console-dcr-client")
+builder.AddDotnetProject("console-dcr-client", "../ConsoleDcrClient/ConsoleDcrClient.csproj")
     .WaitFor(idp)
     .WaitFor(configuration);
 

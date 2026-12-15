@@ -1,12 +1,12 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var identityServer = builder.AddProject<Projects.IdentityServer>("identityserver")
+var identityServer = builder.AddDotnetProject("identityserver", "../IdentityServer/IdentityServer.csproj")
     .WithExternalHttpEndpoints();
 
-var apiService = builder.AddProject<Projects.Aspire_ApiService>("apiservice")
+var apiService = builder.AddDotnetProject("apiservice", "../Aspire.ApiService/Aspire.ApiService.csproj")
     .WithReference(identityServer);
 
-var webFrontend = builder.AddProject<Projects.Aspire_Web>("webfrontend")
+var webFrontend = builder.AddDotnetProject("webfrontend", "../Aspire.Web/Aspire.Web.csproj")
     .WithReference(apiService)
     .WithReference(identityServer)
     .WithExternalHttpEndpoints();

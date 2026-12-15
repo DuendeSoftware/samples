@@ -10,7 +10,7 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
 
 var smtpEndpoint = mailpit.GetEndpoint("mailpit-smtp");
 
-_ = builder.AddProject<Projects.AccountLockout>("account-lockout")
+_ = builder.AddDotnetProject("account-lockout", "../AccountLockout/AccountLockout.csproj")
     .WaitForStart(mailpit)
     .WithSmtp(smtpEndpoint);
 

@@ -1,6 +1,6 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var idp = builder.AddProject<Projects.IdentityServerAspNetIdentity>("identityserver");
+var idp = builder.AddDotnetProject("identityserver", "../IdentityServerAspNetIdentity/IdentityServerAspNetIdentity.csproj");
 
 idp.WithCommand(
     name: "seed",
@@ -41,7 +41,7 @@ idp.WithCommand(
         IsHighlighted = true
     });
 
-builder.AddProject<Projects.Client>("client")
+builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WaitFor(idp);
 
 builder.Build().Run();

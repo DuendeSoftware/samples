@@ -1,6 +1,6 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddProject<Projects.Spaces>("Spaces")
+builder.AddDotnetProject("Spaces", "../../src/Spaces/Spaces.csproj")
     .WithEndpoint("https", e =>
     {
         e.Port = 5001;
