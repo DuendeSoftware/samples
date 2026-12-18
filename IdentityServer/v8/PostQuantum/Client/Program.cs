@@ -1,8 +1,10 @@
 // Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Duende.IdentityModel;
 using Duende.IdentityModel.Client;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -36,14 +38,28 @@ foreach (var key in jwks.Keys)
     Console.WriteLine($"JWKS key: kty={key.Kty}, alg={key.Alg}, kid={key.Kid}");
 }
 
+// Sample-only ML-DSA-65 private seed for private_key_jwt authentication.
+// Never reuse a sample key in production.
+using var clientMldsa = MLDsa.ImportMLDsaPrivateSeed(
+    MLDsaAlgorithm.MLDsa65,
+    Convert.FromBase64String("AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="));
+var clientSigningCredentials = new SigningCredentials(
+    new MlDsaSecurityKey(clientMldsa) { KeyId = "pqc-sample-client-key" },
+    SecurityAlgorithms.MlDsa65);
+var jwtHandler = new JsonWebTokenHandler();
+
 // "pqc.api" belongs to an API that opted in to ML-DSA; "classic.api" to one that receives RS256 tokens.
 foreach (var scope in new[] { "pqc.api", "classic.api" })
 {
+    var clientAssertion = CreateClientAssertion(jwtHandler, clientSigningCredentials, "pqc.client", disco.Issuer!);
     var response = await http.RequestClientCredentialsTokenAsync(new ClientCredentialsTokenRequest
     {
         Address = disco.TokenEndpoint,
-        ClientId = "pqc.client",
-        ClientSecret = "secret",
+        ClientAssertion =
+        {
+            Type = OidcConstants.ClientAssertionTypes.JwtBearer,
+            Value = clientAssertion
+        },
         Scope = scope
     });
     if (response.IsError)
@@ -80,4 +96,28 @@ foreach (var scope in new[] { "pqc.api", "classic.api" })
     Console.WriteLine(result.IsValid
         ? $"  signature: valid ({alg})"
         : $"  signature: INVALID ({result.Exception?.Message})");
+}
+
+static string CreateClientAssertion(
+    JsonWebTokenHandler handler,
+    SigningCredentials credentials,
+    string clientId,
+    string issuer)
+{
+    var now = DateTime.UtcNow;
+    return handler.CreateToken(new SecurityTokenDescriptor
+    {
+        Issuer = clientId,
+        Audience = issuer,
+        Subject = new ClaimsIdentity(
+        [
+            new Claim(JwtClaimTypes.Subject, clientId),
+            new Claim(JwtClaimTypes.JwtId, Guid.NewGuid().ToString())
+        ]),
+        TokenType = "client-authentication+jwt",
+        NotBefore = now,
+        IssuedAt = now,
+        Expires = now.AddMinutes(1),
+        SigningCredentials = credentials
+    });
 }

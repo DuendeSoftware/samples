@@ -34,7 +34,11 @@ builder.Services.AddIdentityServer(options =>
             new SigningAlgorithmOptions(SecurityAlgorithms.RsaSha256),
             new SigningAlgorithmOptions(postQuantumAlgorithm)
         ];
+
+        // Allow ML-DSA-65 for private_key_jwt client assertions alongside the default algorithms.
+        options.SupportedClientAssertionSigningAlgorithms.Add(postQuantumAlgorithm);
     })
+    .AddJwtBearerClientAuthentication()
     .AddInMemoryIdentityResources(Config.IdentityResources)
     .AddInMemoryApiScopes(Config.ApiScopes)
     .AddInMemoryApiResources(Config.GetApiResources(postQuantumAlgorithm))
