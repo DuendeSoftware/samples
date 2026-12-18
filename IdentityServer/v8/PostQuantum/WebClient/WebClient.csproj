@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Duende.AccessTokenManagement.OpenIdConnect" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <!--
       ML-DSA support (MlDsaSecurityKey, "AKP" JSON Web Keys) was added in Microsoft.IdentityModel 8.23.

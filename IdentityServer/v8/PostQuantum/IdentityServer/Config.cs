@@ -97,6 +97,7 @@ public static class Config
                 IdentityServerConstants.StandardScopes.Profile,
                 "pqc.api"
             },
+            AllowOfflineAccess = true,
             AllowedIdentityTokenSigningAlgorithms = { postQuantumAlgorithm }
         }
     ];
