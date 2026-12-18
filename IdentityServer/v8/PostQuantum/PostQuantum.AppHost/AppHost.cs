@@ -9,4 +9,7 @@ builder.AddDotnetProject("client", "../Client/Client.csproj")
     .WaitFor(idp)
     .WithEnvironment("IS_IN_ASPIRE", true.ToString());
 
+builder.AddDotnetProject("webclient", "../WebClient/WebClient.csproj")
+    .WaitFor(idp);
+
 builder.Build().Run();

@@ -2,15 +2,15 @@
 
 set -eu
 
-if [ -z "${PostQuantum__MLDsaPrivateSeeds__0:-}" ]; then
-  PostQuantum__MLDsaPrivateSeeds__0="$(dotnet seed-generator/SeedGenerator.dll)"
-  export PostQuantum__MLDsaPrivateSeeds__0
-fi
-
-dotnet identityserver/IdentityServer.dll &
+ASPNETCORE_URLS=http://+:5001 dotnet identityserver/IdentityServer.dll &
 server_pid=$!
+web_pid=""
 
 cleanup() {
+  if [ -n "$web_pid" ]; then
+    kill "$web_pid" 2>/dev/null || true
+    wait "$web_pid" 2>/dev/null || true
+  fi
   kill "$server_pid" 2>/dev/null || true
   wait "$server_pid" 2>/dev/null || true
 }
@@ -28,3 +28,13 @@ done
 IS_IN_ASPIRE=True \
 IDENTITYSERVER_URL=http://localhost:5001 \
 dotnet client/Client.dll
+
+if [ "${1:-}" = "--web" ]; then
+  echo ""
+  echo "Starting WebClient at http://localhost:5002 (IdentityServer at http://localhost:5001)..."
+  ASPNETCORE_URLS=http://+:5002 \
+  IDENTITYSERVER_URL=http://localhost:5001 \
+  dotnet webclient/WebClient.dll &
+  web_pid=$!
+  wait "$web_pid"
+fi

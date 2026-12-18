@@ -1,12 +1,19 @@
 // Copyright (c) Duende Software. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
 
 namespace PostQuantum.IdentityServer;
 
 public static class Config
 {
+    public static IEnumerable<IdentityResource> IdentityResources =>
+    [
+        new IdentityResources.OpenId(),
+        new IdentityResources.Profile()
+    ];
+
     public static IEnumerable<ApiScope> ApiScopes =>
     [
         new("pqc.api"),
@@ -35,7 +42,7 @@ public static class Config
         return [pqcApi, classicApi];
     }
 
-    public static IEnumerable<Client> Clients =>
+    public static IEnumerable<Client> GetClients(string postQuantumAlgorithm) =>
     [
         new()
         {
@@ -43,6 +50,29 @@ public static class Config
             ClientSecrets = { new Secret("secret".Sha256()) },
             AllowedGrantTypes = GrantTypes.ClientCredentials,
             AllowedScopes = { "pqc.api", "classic.api" }
+        },
+        new()
+        {
+            ClientId = "pqc.web",
+            ClientSecrets = { new Secret("secret".Sha256()) },
+            AllowedGrantTypes = GrantTypes.Code,
+            RedirectUris =
+            {
+                "https://localhost:5002/signin-oidc",
+                "http://localhost:5002/signin-oidc"
+            },
+            PostLogoutRedirectUris =
+            {
+                "https://localhost:5002/signout-callback-oidc",
+                "http://localhost:5002/signout-callback-oidc"
+            },
+            AllowedScopes =
+            {
+                IdentityServerConstants.StandardScopes.OpenId,
+                IdentityServerConstants.StandardScopes.Profile,
+                "pqc.api"
+            },
+            AllowedIdentityTokenSigningAlgorithms = { postQuantumAlgorithm }
         }
     ];
 }

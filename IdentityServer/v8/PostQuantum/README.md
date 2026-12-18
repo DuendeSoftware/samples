@@ -1,8 +1,12 @@
 # Post-quantum (ML-DSA) token signing sample
 
-This sample shows how Duende IdentityServer can sign tokens using a post-quantum algorithm. It configures two APIs with different signing requirements. Tokens for one API must use the post-quantum ML-DSA-65 algorithm ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [RFC 9964](https://www.rfc-editor.org/info/rfc9964)), while tokens for the other must use the classical RS256 algorithm. The client requests and validates a token for each API using the public keys in IdentityServer's JSON Web Key Set (JWKS). The signing code is in [`IdentityServer/PostQuantum`](IdentityServer/PostQuantum).
+This sample shows how Duende IdentityServer (`8.1.1-preview.1`) signs tokens using a post-quantum algorithm with automatic key management. It includes:
 
-The ML-DSA keys come from standard .NET configuration. The first configured key signs new tokens, and every configured key is published for validation. This supports manual rotation, but IdentityServer's automatic key management does not rotate or protect these keys. Automatic key management support for post-quantum algorithms is planned for a future IdentityServer release. Until then, you can use static keys to evaluate post-quantum algorithms, or experiment with a custom `IKeyManager` implementation if you need to explore automatic rotation and storage.
+- Two APIs with different signing requirements: tokens for `pqc-api` use the post-quantum ML-DSA-65 algorithm ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [RFC 9964](https://www.rfc-editor.org/info/rfc9964)), while tokens for `classic-api` use the classical RS256 algorithm.
+- A console client (`Client`) that requests client credentials access tokens for each API and validates them against IdentityServer's JSON Web Key Set (JWKS).
+- An ASP.NET Core web application (`WebClient`) that signs in interactively with `Microsoft.AspNetCore.Authentication.OpenIdConnect` using the authorization code + PKCE flow and receives ML-DSA-65 signed ID and access tokens.
+
+In [`IdentityServer/Program.cs`](IdentityServer/Program.cs), `options.KeyManagement.SigningAlgorithms` is configured with both `SecurityAlgorithms.RsaSha256` and `SecurityAlgorithms.MlDsa65`. IdentityServer's automatic key management generates, stores, protects, rotates, and publishes both keys (`RSA` and `AKP`) automatically. Because `RS256` is listed first, it remains the default signing algorithm, while `pqc-api` and `pqc.web` opt into `ML-DSA-65` via `AllowedAccessTokenSigningAlgorithms` and `AllowedIdentityTokenSigningAlgorithms`.
 
 Please take a look [here](https://docs.duendesoftware.com/identityserver/samples) to learn about the structure of our samples and how to run them.
 
@@ -12,33 +16,6 @@ At startup, the sample checks whether ML-DSA is available. ML-DSA in .NET needs 
 
 ## How to Run
 
-1. Generate a 32-byte private seed and store it as the first entry in the .NET user-secrets array:
-
-   ```bash
-   seed="$(dotnet run --file SeedGenerator.cs)"
-   dotnet user-secrets set \
-     "PostQuantum:MLDsaPrivateSeeds:0" \
-     "$seed" \
-     --project IdentityServer
-   ```
-
-   The key at index `0` signs new tokens. To rotate it, move the previous seed to index `1` and put a newly generated seed at index `0`. Keep previous seeds configured until every token they signed has expired.
-
-   The equivalent JSON configuration is:
-
-   ```json
-   {
-     "PostQuantum": {
-       "MLDsaPrivateSeeds": [
-         "<current Base64 seed>",
-         "<previous Base64 seed>"
-       ]
-     }
-   }
-   ```
-
-   You can provide this structure through any .NET configuration source, but do not commit real private seeds to the repository.
-
 1. Run the Aspire project:
 
    ```bash
@@ -47,6 +24,7 @@ At startup, the sample checks whether ML-DSA is available. ML-DSA in .NET needs 
 
 1. Notice the `client` application is not running. It has already run and completed.
 1. View the console output of the `client` application. It shows `signature: valid (ML-DSA-65)` for `pqc.api` and `signature: valid (RS256)` for `classic.api`. Run it again if you would like.
+1. Open the `webclient` URL (`https://localhost:5002`) in a browser to sign in with the ASP.NET Core OpenID Connect handler and inspect the ML-DSA-65 signed `id_token` and `access_token`.
 
 ### Running with Docker or Podman
 
@@ -57,14 +35,20 @@ docker build --file PostQuantum/Dockerfile --tag duende-post-quantum .
 docker run --rm duende-post-quantum
 ```
 
-Podman accepts the same arguments, so replace `docker` with `podman` in both commands. The image generates a temporary private seed when the container starts, runs IdentityServer and the client together, and stops after the client completes. It is a self-contained test harness rather than a deployment image.
+Podman accepts the same arguments, so replace `docker` with `podman` in both commands. The image runs IdentityServer and the console client together and stops after the client completes. It is a self-contained test harness rather than a deployment image.
+
+To also run `WebClient` and try the interactive OpenID Connect login flow in a browser, map ports `5001` and `5002` and pass `--web`:
+
+```bash
+docker run --rm -p 5001:5001 -p 5002:5002 duende-post-quantum --web
+```
+
+Then open `http://localhost:5002` in your browser and sign in.
 
 ## Caveats
 
-- The .NET `MLDsa` API is marked `[Experimental]` (`SYSLIB5006`) and may change.
-- The configured ML-DSA key becomes IdentityServer's default signing key, because IdentityServer prefers configured signing credentials over automatically managed keys. Clients and APIs that don't set `AllowedIdentityTokenSigningAlgorithms` or `AllowedAccessTokenSigningAlgorithms` receive ML-DSA signed tokens. That's why `classic-api` explicitly allows only RS256.
-- The configured ML-DSA private seeds are static. Protect them as secrets, and use different seeds in each environment.
-- IdentityServer's automatic key management does not manage the ML-DSA key, so the sample does not demonstrate key rotation, protection, or storage.
-- Only client credentials access tokens are covered. ML-DSA signed ID tokens need more work, because IdentityServer's `at_hash` and `c_hash` calculation fails for `ML-DSA-65` and OpenID Connect hasn't defined those hashes for ML-DSA.
-- The ML-DSA-65 access token is about seven times the size of the RS256 one, which affects HTTP header limits and IdentityServer's input length limits, such as `InputLengthRestrictions.IdTokenHint`.
+- This sample uses `Duende.IdentityServer` `8.1.1-preview.1` for post-quantum support, and the .NET `MLDsa` API is marked `[Experimental]` (`SYSLIB5006`) and may change.
+- ASP.NET Core's `Microsoft.AspNetCore.Authentication.OpenIdConnect` handler can validate ML-DSA signed ID tokens in the authorization code flow, provided the web app explicitly references `Microsoft.IdentityModel.Protocols.OpenIdConnect` 8.23 or later (this sample uses `8.25.0`). `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.15 transitively brings in `8.19.2`, which ignores `"AKP"` keys in the JWKS and fails with `IDX10503`.
+- Hybrid flows that require `at_hash` or `c_hash` remain unsupported until OpenID Connect defines hash algorithms for ML-DSA (`OpenIdConnectProtocolValidator.HashAlgorithmMap` in `Microsoft.IdentityModel.Protocols.OpenIdConnect` 8.25.0 does not map `ML-DSA-*` algorithms). The authorization code flow (`response_type=code`) works because `at_hash` is optional in OIDC Core §3.1.3.6 and `Duende.IdentityServer` `8.1.1-preview.1` omits it for ML-DSA ID tokens.
+- ML-DSA-65 tokens are around 5 KB each (about seven times the size of RS256 tokens). With `SaveTokens = true`, ASP.NET Core chunks the authentication cookie across multiple ~4 KB cookies, which affects HTTP header size limits. `Duende.IdentityServer` `8.1.1-preview.1` raises `InputLengthRestrictions.IdTokenHint` to 8,000 characters by default so RP-initiated sign-out with an ML-DSA-65 `id_token_hint` works out of the box.
 - Every client downloads the same JWKS, including the `AKP` key. Some JWT libraries fail on key types they don't recognize instead of ignoring them, so test existing clients before publishing one.
