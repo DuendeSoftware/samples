@@ -5,7 +5,9 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="../Aspire.ServiceDefaults/Aspire.ServiceDefaults.csproj" />
+  <Project Path="Api/Api.csproj" />
   <Project Path="Client/Client.csproj" />
   <Project Path="IdentityServer/IdentityServer.csproj" />
   <Project Path="PostQuantum.AppHost/PostQuantum.AppHost.csproj" />
+  <Project Path="WebClient/WebClient.csproj" />
 </Solution>
